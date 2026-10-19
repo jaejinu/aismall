@@ -6,8 +6,13 @@ import {createFirstOrganization} from '../src/server/services/organizations';
 import {listBranches} from '../src/server/services/branches';
 import {confirmBooking,cancelBooking,createCustomer,createProgram,createSession,getBookings} from '../src/server/services/bookings';
 import {joinWaitlist,leaveWaitlist,setWaitlistConsent,getStaffWaitlist,cancelMemberBooking,inviteCustomer,acceptCustomer,getMemberBookings,requestMemberBooking,setMemberPolicy} from '../src/server/services/member-bookings';
+import {setNotificationPreference} from '../src/server/services/member-bookings';
+import {claimScopedBookingNotifications,prepareBookingNotification,recordNotificationResult} from '../src/server/notifications/outbox';
+import {bookingEmail} from '../src/server/notifications/worker';
+import {getNotificationMonitor,redriveNotification} from '../src/server/services/notification-monitor';
 import type {SessionProvider} from '../src/server/auth/session';
 const db=new Pool({connectionString:process.env.TEST_DATABASE_URL,max:6}),admin=new Pool({connectionString:process.env.TEST_DATABASE_ADMIN_URL});
+const worker=new Pool({connectionString:process.env.TEST_DATABASE_ADMIN_URL,options:'-c role=aismall_notification_worker',max:2});
 const owner=randomUUID(),member=randomUUID(),other=randomUUID(),staff=randomUUID();
 const auth=(userId:string=owner,verifiedEmail='wait@example.test'):SessionProvider=>({getVerifiedSession:async()=>({userId,verifiedEmail,expiresAt:Date.now()+60000})});
 const code=(c:string)=>(e:unknown)=>(e as {code:string}).code===c;
@@ -29,7 +34,7 @@ before(async()=>{
  const t1=await inviteCustomer(db,auth(),scope,customer,'wait@example.test');await acceptCustomer(db,auth(member,'wait@example.test'),t1);link=(await snapshot(member)).id;
  const t2=await inviteCustomer(db,auth(),scope,customer2,'other@example.test');await acceptCustomer(db,auth(other,'other@example.test'),t2);link2=(await snapshot(other)).id;
 });
-after(async()=>{await db.end();await admin.end();});
+after(async()=>{await db.end();await admin.end();await worker.end();});
 
 test('members join only a full session, once, in join order; waiting is not a booking',async()=>{
  const open=await session();
@@ -155,4 +160,52 @@ test('a member already holding a seat is skipped; audit failure rolls the whole 
  await cancelBooking(db,auth(),scope,seat,1,'Walk-in cancelled');
  assert.equal((await admin.query('SELECT status FROM app.waitlist_entries WHERE id=$1',[stale])).rows[0].status,'closed');
  assert.equal((await getBookings(db,auth(),scope)).sessions.find(x=>x.id===bigger)?.confirmed,1);
+});
+
+test('a released seat enqueues one first-come notice per waiting member; sending rechecks consent, seat and waiting state; no redrive',async()=>{
+ await setMemberPolicy(db,auth(),scope,program,true,24,'manual',false);
+ await admin.query("INSERT INTO app_private.notification_channels(tenant_id,branch_id,email_enabled) VALUES($1,$2,true) ON CONFLICT(tenant_id,branch_id) DO UPDATE SET email_enabled=true",[scope.tenantId,scope.branchId]);
+ await setNotificationPreference(db,auth(member),link,true,0);
+ await admin.query("UPDATE app_private.booking_outbox SET status='delivered',lease_token=NULL,lease_until=NULL,finished_at=now() WHERE tenant_id=$1 AND status IN ('pending','processing')",[scope.tenantId]);
+ const {s,booking}=await fullSession();
+ const mine=await joinWaitlist(db,auth(member),link,s,false),theirs=await joinWaitlist(db,auth(other),link2,s,true);
+ await cancelBooking(db,auth(),scope,booking,1,'Walk-in cancelled');
+ const rows=(await admin.query("SELECT waitlist_entry_id,booking_id,booking_version,event,payload FROM app_private.booking_outbox WHERE waitlist_entry_id IN ($1,$2) ORDER BY created_at,id",[mine,theirs])).rows;
+ rows.sort((x,y)=>[mine,theirs].indexOf(x.waitlist_entry_id)-[mine,theirs].indexOf(y.waitlist_entry_id));
+ assert.deepEqual(rows.map(r=>[r.waitlist_entry_id,r.booking_id,r.booking_version,r.event,r.payload.open_seats,r.payload.customer_id]),
+  [[mine,null,null,'waitlist.seat_opened',1,customer],[theirs,null,null,'waitlist.seat_opened',1,customer2]]);
+ assert.ok(!JSON.stringify(rows).includes('Waiting'));assert.ok(!JSON.stringify(rows).includes('example.test'));
+ const jobs=(await claimScopedBookingNotifications(worker,scope,10)).filter(j=>j.event==='waitlist.seat_opened');
+ const job=(id:string)=>jobs.find(j=>j.payload.entry_id===id)!;
+ assert.equal(jobs.length,2);assert.equal(job(mine).booking_id,null);
+ const ok=await prepareBookingNotification(worker,job(mine).id,job(mine).lease_token);
+ assert.deepEqual([ok.allowed,ok.allowed?ok.recipient:null],[true,'wait@example.test']);
+ assert.deepEqual(await prepareBookingNotification(worker,job(theirs).id,job(theirs).lease_token),{allowed:false,reason:'consent_missing'});
+ const mail=bookingEmail(job(mine),'wait@example.test');
+ assert.equal(mail.subject,'대기 중인 수업에 자리가 났어요');assert.ok(mail.text.includes('선착순'));assert.equal(mail.idempotencyKey,job(mine).id);
+ // The member leaves: their notice is superseded. The seat is taken again: the other notice is superseded too.
+ await leaveWaitlist(db,auth(member),link,mine,1);
+ assert.deepEqual(await prepareBookingNotification(worker,job(mine).id,job(mine).lease_token),{allowed:false,reason:'superseded'});
+ const refill=await confirmBooking(db,auth(),scope,{sessionId:s,customerId:walkIn,requestId:randomUUID()});
+ assert.deepEqual(await prepareBookingNotification(worker,job(theirs).id,job(theirs).lease_token),{allowed:false,reason:'superseded'});
+ // One notice per entry per hour, however many seats are released in between.
+ const count=async()=>(await admin.query('SELECT count(*)::int AS n FROM app_private.booking_outbox WHERE waitlist_entry_id=$1',[theirs])).rows[0].n;
+ await cancelBooking(db,auth(),scope,refill,1,'Walk-in cancelled');
+ assert.equal(await count(),1);
+ await admin.query("UPDATE app_private.booking_outbox SET created_at=now()-interval '2 hours' WHERE waitlist_entry_id=$1",[theirs]);
+ const again=await confirmBooking(db,auth(),scope,{sessionId:s,customerId:walkIn,requestId:randomUUID()});
+ await cancelBooking(db,auth(),scope,again,1,'Walk-in cancelled');
+ assert.equal(await count(),2);
+ // The branch monitor names the customer from the ID-only payload; a failed notice is never redriven.
+ assert.equal(await recordNotificationResult(worker,job(theirs).id,job(theirs).lease_token,'transport_permanent'),'dead');
+ const shown=(await getNotificationMonitor(db,auth(),scope,'dead')).items.find(i=>i.id===job(theirs).id);
+ assert.deepEqual([shown?.event,shown?.customer,shown?.booking_id,shown?.waitlist_entry_id,shown?.can_redrive],['waitlist.seat_opened','Waiting two',null,theirs,false]);
+ await assert.rejects(redriveNotification(db,auth(),scope,job(theirs).id,0),code('40001'));
+ // An auto-confirmed member gets the booking notification, not a seat notice.
+ await setMemberPolicy(db,auth(),scope,program,true,24,'manual',true);
+ const full=await fullSession();
+ const winner=await joinWaitlist(db,auth(member),link,full.s,true);
+ await cancelBooking(db,auth(),scope,full.booking,1,'Walk-in cancelled');
+ assert.equal((await admin.query('SELECT count(*)::int AS n FROM app_private.booking_outbox WHERE waitlist_entry_id=$1',[winner])).rows[0].n,0);
+ assert.equal((await snapshot(member)).waitlists.find(w=>w.id===winner)?.status,'confirmed');
 });

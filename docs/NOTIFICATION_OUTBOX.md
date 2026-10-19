@@ -228,3 +228,15 @@ Resend adapter는 공급자 이메일 ID를 반환하며, 워커는 접수 결�
 근거 감사는 기존 webhook 사실·receipt·작업 결과 이력으로 남아요. 중복 이벤트로 차단 원장을 별도 증식하지 않으며 고객별 이력 조회 인덱스를 추가했어요. 관리자에게 차단 사유와 재처리가 차단을 해제하지 않는다는 안내를 표시해요. 자동 해제나 관리자 해제 API는 없어요. 해제는 주소/수신 의사 검증·권한·감사 정책을 별도 설계해야 해요. 공급자가 이미 접수한 메일이나 최종 검사 직후 도착한 webhook까지 소급 취소하지는 못해요.
 
 130개 테스트(설정/CLI 17 + DB/서명/표시 113), 타입·린트·Webpack 빌드 통과. 반송/신고 차단·동의 불변·재처리 우회 방지·범위 분리·중복·Auth 조회 중 신규 신고·선도착 후 연결·지연 비차단 검증. 서울 0021 적용과 합성 데이터 롤백 확인. 실제 발송/채널 활성화/공급자 등록/배포 없음.
+
+## 대기 자리 안내 (0023, 2026-10-19)
+
+회원 대기열(`docs/MEMBER_BOOKINGS.md` '회원 대기열')의 '자리 났음' 선착순 안내를 이 outbox에 실어요. `booking_outbox`에 `waitlist_entry_id`를 더하고 `booking_id`·`booking_version`을 NULL 허용으로 바꿨어요. 제약으로 예약 행과 대기 행 중 하나만 가능하고, 대기 행의 이벤트는 `waitlist.seat_opened`뿐이에요. 점유·lease·재시도·결과 기록·receipt·webhook·반송 억제·지점 현황은 그대로 적용돼요.
+
+- 적재: 좌석 해제 트랜잭션 안에서 `promote_waitlist`가 자동 확정 뒤 남은 자리를 확인하고, 활성 연결의 대기 회원마다 1건을 적재해요. 같은 대기 건에는 1시간에 한 번만이에요. payload는 기존 필드에 `entry_id`·`open_seats`를 더한 ID 전용이에요.
+- 발송 판정: `prepare_booking_notification`이 대기 행이면 대기 상태가 `waiting`인지와 회차 정원이 아직 남았는지를 추가로 검사해 아니면 `superseded`예요. 나머지 검사와 반환 형태는 예약 알림과 같아요.
+- 재처리: 대기 안내는 `redrive_booking_notification`이 40001로 거절하고 현황의 `can_redrive`도 항상 false예요. 현황 항목에 `waitlist_entry_id`가 추가됐고 고객 이름은 payload의 고객 ID로 찾아요.
+- 워커 코드: `BookingNotificationJob.booking_id`가 null일 수 있고 이벤트에 `waitlist.seat_opened`가 더해졌어요. `bookingEmail`은 선착순 안내 문구를 써요.
+
+검증: DB 테스트 121개(대기열 8 포함)·타입·린트·Webpack 빌드 통과. 실제 발송·채널 활성화·파일럿 설정은 여전히 없어요.
+

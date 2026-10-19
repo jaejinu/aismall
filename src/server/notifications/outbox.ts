@@ -2,10 +2,11 @@ import 'server-only';
 import type {Pool,PoolClient} from 'pg';
 import {uuidPattern} from '../auth/session';
 
+/** booking_id/booking_version are null for a waitlist seat notice (0023); its payload carries entry_id and open_seats. */
 export type BookingNotificationJob={
- id:string;tenant_id:string;branch_id:string;booking_id:string;booking_version:number;
- event:'booking.confirmed'|'booking.rescheduled'|'booking.cancelled';
- payload:{schema_version:1;customer_id:string;session_id:string;program_id:string;starts_at:string;ends_at:string;previous_session_id:string|null};
+ id:string;tenant_id:string;branch_id:string;booking_id:string|null;booking_version:number|null;
+ event:'booking.confirmed'|'booking.rescheduled'|'booking.cancelled'|'waitlist.seat_opened';
+ payload:{schema_version:1;customer_id:string;session_id:string;program_id:string;starts_at:string;ends_at:string;previous_session_id:string|null;entry_id?:string;open_seats?:number};
  attempt:number;lease_token:string;lease_until:string;
 };
 // Separate worker pool only. The web runtime must never receive worker membership.

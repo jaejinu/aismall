@@ -180,7 +180,7 @@ test('redrive rejects superseded, aged, started and nonfailed events',async()=>{
  await admin.query("UPDATE app_private.booking_outbox SET created_at=now(),payload=jsonb_set(payload,'{starts_at}',to_jsonb(now()-interval '1 hour')) WHERE id=$1",[job.id]);
  await assert.rejects(redriveNotification(db,provider,scope,job.id,0),code('40001'));
  await admin.query("UPDATE app_private.booking_outbox SET payload=jsonb_set(payload,'{starts_at}',to_jsonb(now()+interval '1 day')) WHERE id=$1",[job.id]);
- await cancelBooking(db,provider,scope,job.booking_id,1,'Test');
+ await cancelBooking(db,provider,scope,job.booking_id!,1,'Test');
  await assert.rejects(redriveNotification(db,provider,scope,job.id,0),code('40001'));
  const newer=(await claimBookingNotifications(worker))[0];
  await assert.rejects(redriveNotification(db,provider,scope,newer.id,0),code('40001'));

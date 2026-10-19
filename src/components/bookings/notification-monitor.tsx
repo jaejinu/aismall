@@ -7,13 +7,13 @@ import type {NotificationMonitor as Monitor,NotificationStatus} from '@/server/s
 const statusStyle={pending:'bg-subtle text-fg-secondary',processing:'bg-info-bg text-info-fg',delivered:'bg-success-bg text-success-fg',dead:'bg-danger-bg text-danger-fg'};
 const statusIcon={pending:Clock,processing:LoaderCircle,delivered:CheckCircle2,dead:AlertCircle};
 const labels={all:'전체',pending:'대기',processing:'처리 중',delivered:'처리 완료',dead:'최종 실패'};
-const events:Record<string,string>={'booking.confirmed':'예약 확정','booking.rescheduled':'회차 변경','booking.cancelled':'예약 취소'};
+const events:Record<string,string>={'booking.confirmed':'예약 확정','booking.rescheduled':'회차 변경','booking.cancelled':'예약 취소','waitlist.seat_opened':'대기 자리 안내'};
 const resultLabels:Record<string,string>={
  recipient_suppressed:'이 지점 고객의 이전 이메일에 영구 반송 또는 스팸 신고가 있어 추가 발송을 차단했어요. 다시 처리해도 차단은 해제되지 않아요.',
  provider_accepted:'발송 서비스가 요청을 접수했어요. 전달 여부는 아래 전달 결과에서 확인해 주세요.',
  transport_temporary:'발송 서비스에 일시적인 문제가 있어요.',transport_permanent:'발송 설정 또는 수신 대상 문제로 발송 서비스가 요청을 거절했어요.',
  identity_unavailable:'인증 서비스에서 계정을 확인하지 못했어요.',identity_unverified:'현재 인증 이메일이 연결된 이메일과 다르거나 인증되지 않았어요.',
- inactive_scope:'조직 또는 지점이 비활성 상태여서 차단했어요.',superseded:'예약이 변경되어 이전 알림을 차단했어요.',expired_event:'요청이 24시간을 지났거나 수업이 시작되어 차단했어요.',
+ inactive_scope:'조직 또는 지점이 비활성 상태여서 차단했어요.',superseded:'예약이 변경됐거나 대기 자리가 다시 차서 이전 알림을 차단했어요.',expired_event:'요청이 24시간을 지났거나 수업이 시작되어 차단했어요.',
  recipient_unavailable:'회원 연결이 없거나 회수됐거나 계정이 비활성 상태예요.',consent_missing:'예약 이메일 수신에 동의하지 않아 차단했어요.',before_consent:'현재 수신 동의 전에 생성된 알림이어서 차단했어요.',channel_disabled:'이 지점의 이메일 발송이 꺼져 있어요.'
 };
 const errors={temporary:'일시 오류 · 다시 처리할 예정이에요.',permanent:'계속 처리할 수 없는 오류예요.',lease_expired:'처리 응답을 받지 못했어요.'};
@@ -46,7 +46,7 @@ export function NotificationMonitor({initial,load,retry}:{retry:(id:string,gener
  {!item.last_result&&item.last_error&&<p className="mt-3 text-body-sm text-danger-fg">{errors[item.last_error]}</p>}
  {item.expired&&<p className="mt-2 text-body-sm text-fg-secondary">처리 응답 기한이 지났어요.</p>}
  {item.status==='pending'&&item.attempts>0&&<p className="mt-2 text-caption text-fg-muted">다음 처리 가능 시각 {date(item.available_at)}</p>}
- <div className="mt-4 flex flex-wrap items-start justify-between gap-3 border-t border-line pt-3"><details className="min-w-0 flex-1 text-caption text-fg-muted"><summary className="w-fit cursor-pointer py-2 hover:text-fg">처리 이력·요청 정보</summary><div className="mt-2 space-y-2 rounded-xl bg-subtle p-3 leading-relaxed"><p>시도 {item.attempts}/5회 · 수동 재처리 {item.redrive_count}/3회</p>{item.last_result&&<p>최근 결과 {date(item.last_result.created_at)} · {item.last_result.generation===0?'최초 처리':`재처리 ${item.last_result.generation}회차`} · 시도 {item.last_result.attempt}회</p>}{item.finished_at&&<p>처리 종료 {date(item.finished_at)}</p>}<p className="break-all">예약 {item.booking_id} · 버전 {item.booking_version}</p><p className="break-all">요청 {item.id}</p></div></details>{item.can_redrive&&<Button variant="secondary" className="min-h-11" disabled={pending} onClick={()=>redrive(item)}>다시 처리 요청<ArrowRight size={14}/></Button>}</div>
+ <div className="mt-4 flex flex-wrap items-start justify-between gap-3 border-t border-line pt-3"><details className="min-w-0 flex-1 text-caption text-fg-muted"><summary className="w-fit cursor-pointer py-2 hover:text-fg">처리 이력·요청 정보</summary><div className="mt-2 space-y-2 rounded-xl bg-subtle p-3 leading-relaxed"><p>시도 {item.attempts}/5회 · 수동 재처리 {item.redrive_count}/3회</p>{item.last_result&&<p>최근 결과 {date(item.last_result.created_at)} · {item.last_result.generation===0?'최초 처리':`재처리 ${item.last_result.generation}회차`} · 시도 {item.last_result.attempt}회</p>}{item.finished_at&&<p>처리 종료 {date(item.finished_at)}</p>}<p className="break-all">{item.booking_id?`예약 ${item.booking_id} · 버전 ${item.booking_version}`:`대기 ${item.waitlist_entry_id} · 선착순 안내, 재처리 없음`}</p><p className="break-all">요청 {item.id}</p></div></details>{item.can_redrive&&<Button variant="secondary" className="min-h-11" disabled={pending} onClick={()=>redrive(item)}>다시 처리 요청<ArrowRight size={14}/></Button>}</div>
  {item.status==='dead'&&!item.can_redrive&&<p className="mt-2 text-caption text-fg-muted">재처리 조건에 맞지 않아요. 최신 예약 상태와 요청 생성 시간을 확인해 주세요.</p>}
  </li>)}</ul>
  {!data.items.length&&<div className="flex flex-col items-center px-6 py-16 text-center"><span className="mb-4 flex size-14 items-center justify-center rounded-2xl border border-line bg-canvas"><Bell size={23} className="text-fg-muted"/></span><p className="text-label-md">{status==='all'?'아직 알림 요청이 없어요':'조건에 맞는 알림 요청이 없어요'}</p><p className="mt-2 max-w-sm text-body-sm leading-relaxed text-fg-muted">예약 확정·변경·취소가 생기면<br/>이곳에서 처리 과정과 전달 결과를 확인할 수 있어요.</p></div>}
