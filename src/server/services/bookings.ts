@@ -34,7 +34,7 @@ export type BookingOverview = {
   filters: ReturnType<typeof normalizeBookingFilters>; hasNext: boolean;
   branch: { name: string; timezone: string }; canManage: boolean;
   customers: { id: string; name: string }[];
-  programs: { id: string; name: string; member_booking_enabled: boolean; confirmation_mode: 'manual'|'automatic'; application_deadline_hours: number }[];
+  programs: { id: string; name: string; member_booking_enabled: boolean; confirmation_mode: 'manual'|'automatic'; application_deadline_hours: number; waitlist_auto_confirm: boolean }[];
   sessions: { id: string; program_id: string; name: string; starts_at: string; ends_at: string; capacity: number; confirmed: number; movable: boolean }[];
   bookings: { id: string; session_id: string; program_id: string; attendance: 'unrecorded'|'attended'|'no_show'; attendance_reason: string|null; canAttend: boolean; canNoShow: boolean; customer: string; program: string; starts_at: string; status: 'confirmed'|'cancelled'; version: number; cancellable: boolean; cancellation_reason: string|null }[];
 };
@@ -46,7 +46,7 @@ export async function getBookings(pool: Pool, provider: SessionProvider, scope: 
     if (!branch) throw new AccessDenied();
     const canManage = context.role === 'tenant_admin' || (await db.query("SELECT 1 FROM app.branch_assignments WHERE tenant_id=$1 AND branch_id=$2 AND role IN ('branch_owner','manager')", [scope.tenantId, scope.branchId])).rowCount === 1;
     const customers = (await db.query('SELECT id,name FROM app.customers WHERE tenant_id=$1 AND branch_id=$2 ORDER BY name,id LIMIT 201', [scope.tenantId, scope.branchId])).rows;
-    const programs = (await db.query('SELECT id,name,member_booking_enabled,confirmation_mode,application_deadline_hours FROM app.programs WHERE tenant_id=$1 AND branch_id=$2 ORDER BY name,id LIMIT 201', [scope.tenantId, scope.branchId])).rows;
+    const programs = (await db.query('SELECT id,name,member_booking_enabled,confirmation_mode,application_deadline_hours,waitlist_auto_confirm FROM app.programs WHERE tenant_id=$1 AND branch_id=$2 ORDER BY name,id LIMIT 201', [scope.tenantId, scope.branchId])).rows;
     const sessions = (await db.query(`SELECT s.id,s.program_id,p.name,s.starts_at,s.ends_at,s.capacity,(s.starts_at>now()+interval '24 hours') AS movable,
       (SELECT count(*)::int FROM app.bookings b WHERE b.tenant_id=s.tenant_id AND b.branch_id=s.branch_id AND b.session_id=s.id AND b.status='confirmed') AS confirmed
       FROM app.sessions s JOIN app.programs p ON p.tenant_id=s.tenant_id AND p.branch_id=s.branch_id AND p.id=s.program_id

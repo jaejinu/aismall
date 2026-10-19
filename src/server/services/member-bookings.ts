@@ -6,7 +6,9 @@ import { withTenant } from '../access/tenant';
 import { BookingInputError, type BookingScope } from './bookings';
 const ids=(...values:string[])=>{if(values.some(v=>!uuidPattern.test(v)))throw new BookingInputError('대상을 확인해 주세요.');};
 const version=(v:number)=>{if(!Number.isSafeInteger(v)||v<1)throw new BookingInputError('새로고침 후 다시 시도해 주세요.');};
-export type MemberConnection={notification?:{enabled:boolean;version:number};id:string;branch:string;organization:string;sessions:{id:string;program_id:string;confirmation_mode:'manual'|'automatic';name:string;starts_at:string;capacity:number;confirmed:number}[];requests:{id:string;session_id:string;confirmation_mode:'manual'|'automatic';version:number;status:string;decision_reason:string|null;name:string;starts_at:string}[];bookings:{id:string;session_id:string;program_id:string;reschedulable:boolean;version:number;cancellable:boolean;status:string;attendance:string;name:string;starts_at:string}[]};
+export type WaitlistEntry={id:string;session_id:string;version:number;status:'waiting'|'confirmed'|'left'|'closed';auto_confirm:boolean;booking_id:string|null;resolution:string|null;name:string;waitlist_auto_confirm:boolean;starts_at:string;position:number|null;auto_confirm_possible:boolean};
+export type MemberConnection={notification?:{enabled:boolean;version:number};id:string;branch:string;organization:string;sessions:{id:string;program_id:string;confirmation_mode:'manual'|'automatic';waitlist_auto_confirm:boolean;name:string;starts_at:string;capacity:number;confirmed:number;waiting:number}[];requests:{id:string;session_id:string;confirmation_mode:'manual'|'automatic';version:number;status:string;decision_reason:string|null;name:string;starts_at:string}[];waitlists:WaitlistEntry[];bookings:{id:string;session_id:string;program_id:string;reschedulable:boolean;version:number;cancellable:boolean;from_waitlist:boolean;status:string;attendance:string;name:string;starts_at:string}[]};
+export type StaffWaitlistEntry={id:string;session_id:string;customer:string;program:string;starts_at:string;auto_confirm:boolean;created_at:string};
 export type CustomerLink={id:string;customer:string;email:string;status:string;expires_at:string};
 export type PendingRequest={id:string;version:number;customer:string;program:string;starts_at:string};
 async function memberTransaction<T>(pool:Pool,provider:SessionProvider,work:(c:PoolClient,s:Awaited<ReturnType<typeof requireSession>>)=>Promise<T>) {
@@ -68,9 +70,27 @@ export async function revokeCustomer(pool:Pool,provider:SessionProvider,scope:Bo
  ids(scope.branchId,link);
  return withTenant(pool,provider,scope.tenantId,async c=>{await c.query('SELECT app_private.revoke_customer($1,$2,$3)',[scope.tenantId,scope.branchId,link]);});
 }
-export async function setMemberPolicy(pool:Pool,provider:SessionProvider,scope:BookingScope,program:string,enabled:boolean,hours:number,mode:'manual'|'automatic'='manual') {
- ids(scope.branchId,program);if(typeof enabled!=='boolean'||![2,24].includes(hours)||!['manual','automatic'].includes(mode))throw new BookingInputError('신청 마감을 확인해 주세요.');
- return withTenant(pool,provider,scope.tenantId,async c=>{await c.query('SELECT app_private.set_member_policy($1,$2,$3,$4,$5,$6)',[scope.tenantId,scope.branchId,program,enabled,hours,mode]);});
+export async function setMemberPolicy(pool:Pool,provider:SessionProvider,scope:BookingScope,program:string,enabled:boolean,hours:number,mode:'manual'|'automatic'='manual',waitlistAuto=false) {
+ ids(scope.branchId,program);if(typeof enabled!=='boolean'||![2,24].includes(hours)||!['manual','automatic'].includes(mode)||typeof waitlistAuto!=='boolean')throw new BookingInputError('신청 마감을 확인해 주세요.');
+ return withTenant(pool,provider,scope.tenantId,async c=>{await c.query('SELECT app_private.set_member_policy($1,$2,$3,$4,$5,$6,$7)',[scope.tenantId,scope.branchId,program,enabled,hours,mode,waitlistAuto]);});
+}
+
+// Waitlist (D-04): not a booking. Join only when full; consent to auto-confirm is the member's own choice.
+export async function joinWaitlist(pool:Pool,provider:SessionProvider,link:string,session:string,consent:boolean) {
+ ids(link,session);if(typeof consent!=='boolean')throw new BookingInputError('자동 확정 동의 여부를 확인해 주세요.');
+ return memberTransaction(pool,provider,async(c,s)=>(await c.query('SELECT app_private.join_waitlist($1,$2,$3,$4) AS id',[s.userId,link,session,consent])).rows[0].id as string);
+}
+export async function leaveWaitlist(pool:Pool,provider:SessionProvider,link:string,entry:string,expected:number) {
+ ids(link,entry);version(expected);
+ return memberTransaction(pool,provider,async(c,s)=>{await c.query('SELECT app_private.leave_waitlist($1,$2,$3,$4)',[s.userId,link,entry,expected]);});
+}
+export async function setWaitlistConsent(pool:Pool,provider:SessionProvider,link:string,entry:string,expected:number,consent:boolean) {
+ ids(link,entry);version(expected);if(typeof consent!=='boolean')throw new BookingInputError('자동 확정 동의 여부를 확인해 주세요.');
+ return memberTransaction(pool,provider,async(c,s)=>{await c.query('SELECT app_private.set_waitlist_consent($1,$2,$3,$4,$5)',[s.userId,link,entry,expected,consent]);});
+}
+export async function getStaffWaitlist(pool:Pool,provider:SessionProvider,scope:BookingScope):Promise<StaffWaitlistEntry[]> {
+ ids(scope.branchId);
+ return withTenant(pool,provider,scope.tenantId,async c=>(await c.query('SELECT app_private.waitlist_for_staff($1,$2) AS result',[scope.tenantId,scope.branchId])).rows[0].result);
 }
 
 export async function cancelMemberBooking(pool:Pool,provider:SessionProvider,link:string,booking:string,expected:number,reason:string) {
