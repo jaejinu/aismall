@@ -7,10 +7,10 @@ import { BookingInputError, type BookingScope } from './bookings';
 const ids=(...values:string[])=>{if(values.some(v=>!uuidPattern.test(v)))throw new BookingInputError('대상을 확인해 주세요.');};
 const version=(v:number)=>{if(!Number.isSafeInteger(v)||v<1)throw new BookingInputError('새로고침 후 다시 시도해 주세요.');};
 export type WaitlistEntry={id:string;session_id:string;version:number;status:'waiting'|'confirmed'|'left'|'closed';auto_confirm:boolean;booking_id:string|null;resolution:string|null;name:string;waitlist_auto_confirm:boolean;starts_at:string;position:number|null;auto_confirm_possible:boolean};
-export type MemberConnection={notification?:{enabled:boolean;version:number};id:string;branch:string;organization:string;sessions:{id:string;program_id:string;confirmation_mode:'manual'|'automatic';waitlist_auto_confirm:boolean;name:string;starts_at:string;capacity:number;confirmed:number;waiting:number}[];requests:{id:string;session_id:string;confirmation_mode:'manual'|'automatic';version:number;status:string;decision_reason:string|null;name:string;starts_at:string}[];waitlists:WaitlistEntry[];bookings:{id:string;session_id:string;program_id:string;reschedulable:boolean;version:number;cancellable:boolean;from_waitlist:boolean;status:string;attendance:string;name:string;starts_at:string}[]};
+export type MemberConnection={notification?:{enabled:boolean;version:number};id:string;branch:string;organization:string;sessions:{id:string;program_id:string;confirmation_mode:'manual'|'automatic';waitlist_auto_confirm:boolean;name:string;starts_at:string;capacity:number;confirmed:number;waiting:number}[];requests:{id:string;session_id:string;confirmation_mode:'manual'|'automatic';version:number;status:string;decision_reason:string|null;name:string;starts_at:string;reschedule_of:string|null;from_starts_at:string|null}[];waitlists:WaitlistEntry[];bookings:{id:string;session_id:string;program_id:string;reschedulable:boolean;pending_reschedule:boolean;version:number;cancellable:boolean;from_waitlist:boolean;status:string;attendance:string;name:string;starts_at:string}[]};
 export type StaffWaitlistEntry={id:string;session_id:string;customer:string;program:string;starts_at:string;auto_confirm:boolean;created_at:string};
 export type CustomerLink={id:string;customer:string;email:string;status:string;expires_at:string};
-export type PendingRequest={id:string;version:number;customer:string;program:string;starts_at:string};
+export type PendingRequest={id:string;version:number;customer:string;program:string;starts_at:string;reschedule_of:string|null;from_starts_at:string|null};
 async function memberTransaction<T>(pool:Pool,provider:SessionProvider,work:(c:PoolClient,s:Awaited<ReturnType<typeof requireSession>>)=>Promise<T>) {
  const session=await requireSession(provider),c=await pool.connect();let discard=false;
  try {
@@ -55,9 +55,9 @@ export async function getMemberAdministration(pool:Pool,provider:SessionProvider
  ids(scope.branchId);
  return withTenant(pool,provider,scope.tenantId,async c=>{
   const links=(await c.query('SELECT app_private.customer_links_for_staff($1,$2) AS result',[scope.tenantId,scope.branchId])).rows[0].result;
-  const requests=(await c.query(`SELECT r.id,r.version,c.name AS customer,p.name AS program,s.starts_at FROM app.member_requests r
-   JOIN app.customers c ON c.id=r.customer_id JOIN app.sessions s ON s.id=r.session_id JOIN app.programs p ON p.id=s.program_id
-   WHERE r.tenant_id=$1 AND r.branch_id=$2 AND r.status='pending' ORDER BY r.created_at,r.id LIMIT 100`,[scope.tenantId,scope.branchId])).rows.map(r=>({...r,starts_at:r.starts_at.toISOString()}));
+  const requests=(await c.query(`SELECT r.id,r.version,c.name AS customer,p.name AS program,s.starts_at,r.reschedule_of,f.starts_at AS from_starts_at FROM app.member_requests r
+   JOIN app.customers c ON c.id=r.customer_id JOIN app.sessions s ON s.id=r.session_id JOIN app.programs p ON p.id=s.program_id LEFT JOIN app.sessions f ON f.id=r.from_session_id
+   WHERE r.tenant_id=$1 AND r.branch_id=$2 AND r.status='pending' ORDER BY r.created_at,r.id LIMIT 100`,[scope.tenantId,scope.branchId])).rows.map(r=>({...r,starts_at:r.starts_at.toISOString(),from_starts_at:r.from_starts_at?r.from_starts_at.toISOString():null}));
   return {links,requests};
  });
 }
@@ -99,10 +99,12 @@ export async function cancelMemberBooking(pool:Pool,provider:SessionProvider,lin
  return memberTransaction(pool,provider,async(c,s)=>{await c.query('SELECT app_private.cancel_member_booking($1,$2,$3,$4,$5)',[s.userId,link,booking,expected,reason]);});
 }
 
-export async function rescheduleMemberBooking(pool:Pool,provider:SessionProvider,link:string,booking:string,destination:string,expected:number,reason:string) {
+/** D-02: automatic programs move the booking now (returns null); manual programs create a pending transfer request
+ * (returns its id) and keep the original booking until an operator approves. */
+export async function rescheduleMemberBooking(pool:Pool,provider:SessionProvider,link:string,booking:string,destination:string,expected:number,reason:string):Promise<string|null> {
  ids(link,booking,destination);version(expected);reason=reason.trim();
  if(!reason||[...reason].length>200)throw new BookingInputError('변경 사유를 1~200자로 입력해 주세요.');
- return memberTransaction(pool,provider,async(c,s)=>{await c.query('SELECT app_private.reschedule_member_booking($1,$2,$3,$4,$5,$6)',[s.userId,link,booking,destination,expected,reason]);});
+ return memberTransaction(pool,provider,async(c,s)=>(await c.query('SELECT app_private.reschedule_member_booking($1,$2,$3,$4,$5,$6) AS id',[s.userId,link,booking,destination,expected,reason])).rows[0].id as string|null);
 }
 
 export async function setNotificationPreference(pool:Pool,provider:SessionProvider,link:string,enabled:boolean,expected:number) {

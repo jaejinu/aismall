@@ -26,7 +26,8 @@ export async function memberAction(operation:'accept'|'request'|'withdraw'|'canc
   }
   else if(operation==='reschedule'){
    if(v(form,'confirm')!=='yes')return {message:'변경할 회차를 확인해 주세요.'};
-   await rescheduleMemberBooking(db,s,v(form,'link'),v(form,'booking'),v(form,'destination'),Number(v(form,'version')),v(form,'reason'));
+   const transfer=await rescheduleMemberBooking(db,s,v(form,'link'),v(form,'booking'),v(form,'destination'),Number(v(form,'version')),v(form,'reason'));
+   requestMessage=transfer?'회차 변경을 신청했어요. 관리자 확인 전까지 기존 예약이 그대로 유지돼요. 결과는 신청 처리 내역에서 확인해 주세요.':'회차를 변경했어요. 내 예약에서 새 일정을 확인해 주세요.';
   }
   else if(operation==='waitlist-join'){
    if(v(form,'confirm')!=='yes')return {message:'대기 신청 안내를 확인해 주세요.'};
@@ -35,7 +36,7 @@ export async function memberAction(operation:'accept'|'request'|'withdraw'|'canc
   else if(operation==='waitlist-leave')await leaveWaitlist(db,s,v(form,'link'),v(form,'entry'),Number(v(form,'version')));
   else if(operation==='waitlist-consent')await setWaitlistConsent(db,s,v(form,'link'),v(form,'entry'),Number(v(form,'version')),v(form,'auto')==='yes');
   else throw new Error('Invalid operation');
-  revalidatePath('/workspace','layout');return {ok:true,message:operation==='waitlist-join'?'대기 신청했어요. 대기는 예약이 아니에요. 자리가 나면 안내해 드려요.':operation==='waitlist-leave'?'대기를 취소했어요.':operation==='waitlist-consent'?'자리 나면 자동 확정 설정을 저장했어요.':operation==='request'?requestMessage!:operation==='accept'?'회원 연결을 완료했어요.':operation==='reschedule'?'회차를 변경했어요. 내 예약에서 새 일정을 확인해 주세요.':operation==='cancel'?'예약을 취소했어요. 내 예약에서 결과를 확인해 주세요.':'신청을 철회했어요.'};
+  revalidatePath('/workspace','layout');return {ok:true,message:operation==='waitlist-join'?'대기 신청했어요. 대기는 예약이 아니에요. 자리가 나면 안내해 드려요.':operation==='waitlist-leave'?'대기를 취소했어요.':operation==='waitlist-consent'?'자리 나면 자동 확정 설정을 저장했어요.':operation==='request'?requestMessage!:operation==='accept'?'회원 연결을 완료했어요.':operation==='reschedule'?requestMessage!:operation==='cancel'?'예약을 취소했어요. 내 예약에서 결과를 확인해 주세요.':'신청을 철회했어요.'};
  }catch(e){return failed(e);}
 }
 export async function memberAdminAction(scope:BookingScope,operation:'invite'|'policy'|'approve'|'reject'|'revoke',_state:TeamActionState,form:FormData):Promise<TeamActionState> {

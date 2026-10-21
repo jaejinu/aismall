@@ -11,6 +11,9 @@ const db=new Pool({connectionString:process.env.TEST_DATABASE_URL,max:6}),admin=
 const owner=randomUUID(),member=randomUUID(),other=randomUUID(),stranger=randomUUID(),staff=randomUUID();
 const auth=(userId=owner,verifiedEmail='member@example.test'):SessionProvider=>({getVerifiedSession:async()=>({userId,verifiedEmail,expiresAt:Date.now()+60000})});
 const denied=(e:unknown)=>(e as {code:string}).code==='42501';
+const codeIs=(c:string)=>(e:unknown)=>(e as {code:string}).code===c;
+// D-02: only automatic programs transfer immediately; these tests exercise that path and restore the manual default.
+const automatic=(fn:()=>Promise<void>)=>async()=>{await setMemberPolicy(db,auth(),scope,program,true,24,'automatic');try{await fn();}finally{await setMemberPolicy(db,auth(),scope,program,true,24,'manual');}};
 let scope:{tenantId:string;branchId:string},otherScope:typeof scope,customer:string,customer2:string,program:string,link:string,link2:string;
 async function session(capacity=1,hours=72){return createSession(db,auth(),scope,{programId:program,startsAt:new Date(Date.now()+hours*3600000).toISOString(),endsAt:new Date(Date.now()+(hours+1)*3600000).toISOString(),capacity});}
 before(async()=>{
@@ -131,7 +134,7 @@ test('member cancellation racing an operator transfer cannot cancel using the ol
  assert.equal(row.version,2);assert.ok(row.status==='cancelled'?row.session_id===meeting:row.session_id===destination);
 });
 
-test('member transfer preserves booking identity, frees original capacity and audits actor; foreign access denied',async()=>{
+test('member transfer preserves booking identity, frees original capacity and audits actor; foreign access denied',automatic(async()=>{
  const source=await session(),target=await session(),key=randomUUID();
  const booking=await confirmBooking(db,auth(),scope,{sessionId:source,customerId:customer,requestId:key});
  const move=(provider=auth(member),connection=link)=>rescheduleMemberBooking(db,provider,connection,booking,target,1,'일정 변경');
@@ -147,8 +150,8 @@ test('member transfer preserves booking identity, frees original capacity and au
  const audit=(await admin.query("SELECT actor_user_id,details FROM app.audit_events WHERE action='booking.rescheduled' AND details->>'id'=$1",[booking])).rows;
  assert.equal(audit.length,1);assert.equal(audit[0].actor_user_id,member);assert.equal(audit[0].details.source,'member');
  assert.equal(audit[0].details.from_session_id,source);assert.equal(audit[0].details.to_session_id,target);
-});
-test('member transfer rejects closed, foreign, different program, duplicate, pending, invalid and full destinations without losing source',async()=>{
+}));
+test('member transfer rejects closed, foreign, different program, duplicate, pending, invalid and full destinations without losing source',automatic(async()=>{
  const source=await session(),target=await session(),booking=await confirmBooking(db,auth(),scope,{sessionId:source,customerId:customer,requestId:randomUUID()});
  const move=(destination=target,reason='변경')=>rescheduleMemberBooking(db,auth(member),link,booking,destination,1,reason);
  await assert.rejects(move(source));await assert.rejects(move(target,' '));
@@ -170,15 +173,15 @@ test('member transfer rejects closed, foreign, different program, duplicate, pen
  assert.deepEqual((await admin.query('SELECT session_id,version FROM app.bookings WHERE id=$1',[booking])).rows[0],{session_id:source,version:1});
  const late=await confirmBooking(db,auth(),scope,{sessionId:await session(1,12),customerId:customer,requestId:randomUUID()});
  await assert.rejects(rescheduleMemberBooking(db,auth(member),link,late,await session(),1,'Too late'));
-});
-test('member transfer rolls back on audit failure',async()=>{
+}));
+test('member transfer rolls back on audit failure',automatic(async()=>{
  const source=await session(),target=await session(),booking=await confirmBooking(db,auth(),scope,{sessionId:source,customerId:customer,requestId:randomUUID()});
  await admin.query("ALTER TABLE app.audit_events ADD CONSTRAINT fail_member_transfer CHECK(action<>'booking.rescheduled') NOT VALID");
  try{await assert.rejects(rescheduleMemberBooking(db,auth(member),link,booking,target,1,'Rollback'));}
  finally{await admin.query('ALTER TABLE app.audit_events DROP CONSTRAINT fail_member_transfer');}
  assert.deepEqual((await admin.query('SELECT session_id,version FROM app.bookings WHERE id=$1',[booking])).rows[0],{session_id:source,version:1});
-});
-test('two members transferring to the last seat have one winner and retain the losing source',async()=>{
+}));
+test('two members transferring to the last seat have one winner and retain the losing source',automatic(async()=>{
  const source1=await session(),source2=await session(),target=await session();
  const b1=await confirmBooking(db,auth(),scope,{sessionId:source1,customerId:customer,requestId:randomUUID()}),b2=await confirmBooking(db,auth(),scope,{sessionId:source2,customerId:customer2,requestId:randomUUID()});
  const results=await Promise.allSettled([rescheduleMemberBooking(db,auth(member),link,b1,target,1,'First'),rescheduleMemberBooking(db,auth(other),link2,b2,target,1,'Second')]);
@@ -186,8 +189,8 @@ test('two members transferring to the last seat have one winner and retain the l
  const rows=(await admin.query('SELECT id,session_id,version FROM app.bookings WHERE id=ANY($1::uuid[])',[[b1,b2]])).rows;
  assert.equal(rows.filter(r=>r.session_id===target&&r.version===2).length,1);
  assert.equal(rows.filter(r=>r.version===1&&r.session_id===(r.id===b1?source1:source2)).length,1);
-});
-test('member transfer racing operator cancellation or transfer has one winner',async()=>{
+}));
+test('member transfer racing operator cancellation or transfer has one winner',automatic(async()=>{
  for(const cancel of [true,false]){
   const source=await session(),target=await session(),another=await session(),booking=await confirmBooking(db,auth(),scope,{sessionId:source,customerId:customer,requestId:randomUUID()});
   const results=await Promise.allSettled([rescheduleMemberBooking(db,auth(member),link,booking,target,1,'Member'),cancel?cancelBooking(db,auth(),scope,booking,1,'Operator'):rescheduleBooking(db,auth(),scope,booking,another,1,'Operator')]);
@@ -195,7 +198,7 @@ test('member transfer racing operator cancellation or transfer has one winner',a
   const row=(await admin.query('SELECT status,session_id,version FROM app.bookings WHERE id=$1',[booking])).rows[0];
   assert.equal(row.version,2);assert.ok(row.status==='cancelled'?row.session_id===source:[target,another].includes(row.session_id));
  }
-});
+}));
 
 
 test('automatic confirmation reserves exactly once, audits member and retry never restores a cancelled booking',async()=>{
@@ -271,6 +274,51 @@ test('policy switch racing automatic request either rejects stale intent or comm
  const rows=(await admin.query('SELECT status,confirmation_mode,booking_id FROM app.member_requests WHERE request_key=$1',[key])).rows;
  if(result[0].status==='fulfilled'){assert.equal(rows.length,1);assert.equal(rows[0].status,'approved');assert.equal(rows[0].confirmation_mode,'automatic');assert.ok(rows[0].booking_id);}
  else{assert.equal((result[0].reason as {code:string}).code,'40001');assert.equal(rows.length,0);}
+});
+
+test('D-02: in a manual program a member transfer becomes a pending request; the booking moves only on approval',async()=>{
+ const source=await session(),target=await session(2);
+ const booking=await confirmBooking(db,auth(),scope,{sessionId:source,customerId:customer,requestId:randomUUID()});
+ const request=await rescheduleMemberBooking(db,auth(member),link,booking,target,1,'일정 변경');
+ assert.ok(request);
+ let snap=(await getMemberBookings(db,auth(member)))[0];
+ let row=snap.bookings.find(b=>b.id===booking)!;
+ assert.deepEqual([row.session_id,row.version,row.reschedulable,row.pending_reschedule],[source,1,false,true]);
+ const req=snap.requests.find(r=>r.id===request)!;
+ assert.deepEqual([req.status,req.reschedule_of,req.session_id,!!req.from_starts_at],['pending',booking,target,true]);
+ assert.equal(snap.sessions.find(s=>s.id===target)?.confirmed,0); // the destination seat is not held
+ await assert.rejects(rescheduleMemberBooking(db,auth(member),link,booking,await session(),1,'Again'),codeIs('22023')); // one pending transfer per booking
+ const staffView=(await getMemberAdministration(db,auth(),scope)).requests.find(r=>r.id===request)!;
+ assert.equal(staffView.reschedule_of,booking);assert.ok(staffView.from_starts_at);
+ // Rejection leaves the booking where it was.
+ await decideMemberRequest(db,auth(),scope,request!,1,false,'그 회차는 어려워요');
+ row=(await getMemberBookings(db,auth(member)))[0].bookings.find(b=>b.id===booking)!;
+ assert.deepEqual([row.session_id,row.version,row.reschedulable],[source,1,true]);
+ // Approval moves the same booking, audits the operator decision and enqueues booking.rescheduled.
+ const second=await rescheduleMemberBooking(db,auth(member),link,booking,target,1,'다시 신청');
+ await decideMemberRequest(db,auth(),scope,second!,1,true,'자리 있어요');
+ snap=(await getMemberBookings(db,auth(member)))[0];row=snap.bookings.find(b=>b.id===booking)!;
+ assert.deepEqual([row.session_id,row.version,row.pending_reschedule],[target,2,false]);
+ assert.equal(snap.requests.find(r=>r.id===second)?.status,'approved');
+ assert.equal((await admin.query('SELECT booking_id FROM app.member_requests WHERE id=$1',[second])).rows[0].booking_id,booking);
+ const audit=(await admin.query("SELECT actor_user_id,details FROM app.audit_events WHERE action='booking.rescheduled' AND details->>'id'=$1",[booking])).rows;
+ assert.equal(audit.length,1);assert.equal(audit[0].actor_user_id,owner);assert.equal(audit[0].details.source,'member-request');assert.equal(audit[0].details.request_id,second);
+ assert.deepEqual((await admin.query('SELECT event FROM app_private.booking_outbox WHERE booking_id=$1 ORDER BY booking_version',[booking])).rows.map(r=>r.event),['booking.confirmed','booking.rescheduled']);
+ // Approval is refused when the destination filled up or the booking changed meanwhile; withdrawal frees the booking.
+ const b2=await confirmBooking(db,auth(),scope,{sessionId:await session(),customerId:customer,requestId:randomUUID()});
+ const target2=await session(1);
+ const r2=await rescheduleMemberBooking(db,auth(member),link,b2,target2,1,'변경');
+ await confirmBooking(db,auth(),scope,{sessionId:target2,customerId:customer2,requestId:randomUUID()});
+ await assert.rejects(decideMemberRequest(db,auth(),scope,r2!,1,true,'승인'),codeIs('P0002'));
+ await cancelBooking(db,auth(),scope,b2,1,'Operator');
+ await assert.rejects(decideMemberRequest(db,auth(),scope,r2!,1,true,'승인'),codeIs('40001'));
+ await decideMemberRequest(db,auth(),scope,r2!,1,false,'예약이 취소됐어요');
+ const b3=await confirmBooking(db,auth(),scope,{sessionId:await session(),customerId:customer,requestId:randomUUID()});
+ const r3=await rescheduleMemberBooking(db,auth(member),link,b3,await session(),1,'변경');
+ await withdrawMemberRequest(db,auth(member),link,r3!,1);
+ assert.equal((await getMemberBookings(db,auth(member)))[0].bookings.find(b=>b.id===b3)?.reschedulable,true);
+ await assert.rejects(decideMemberRequest(db,auth(),scope,r3!,2,true,'승인'),codeIs('40001'));
+ assert.deepEqual((await admin.query('SELECT session_id,version,status FROM app.bookings WHERE id=$1',[b3])).rows[0].version,1);
 });
 
 test('revoked links and suspended users cannot view/apply; existing pending cannot be approved after revocation',async()=>{
