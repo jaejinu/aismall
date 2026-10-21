@@ -1,0 +1,21 @@
+{
+ "tries": {
+  "타인 예약 취소": "error[42501]: Access denied",
+  "타인 예약 변경": "error[42501]: Access denied",
+  "타인 연결ID로 신청": "error[42501]: Access denied",
+  "타인 연결ID로 조회": "허용(위반)",
+  "타인 신청 철회": "error[40001]: Version conflict",
+  "타인 대기 취소": "error[40001]: Version conflict",
+  "타인 대기 동의 변경": "error[40001]: Version conflict",
+  "타인 수신 설정 변경": "error[42501]: Access denied"
+ },
+ "after": {
+  "id": "fd375c01-2a7c-46c3-b3b3-31ee9e28cee3",
+  "session_id": "6e325f11-857b-4453-a4de-90e7cdab3014",
+  "customer_id": "da77c06e-921c-40d3-a25f-68286dce6ef1",
+  "status": "confirmed",
+  "version": 1,
+  "attendance": "unrecorded",
+  "cancellation_reason": null
+ }
+}

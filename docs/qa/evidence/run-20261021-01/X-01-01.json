@@ -1,0 +1,57 @@
+{
+ "ra": "error[40001]: Version conflict",
+ "rb": "ok",
+ "row": {
+  "id": "b204b317-130c-4ae0-bf55-f7cbc8e0429f",
+  "session_id": "f046c69b-381a-4cde-991b-b92a0608face",
+  "customer_id": "da77c06e-921c-40d3-a25f-68286dce6ef1",
+  "status": "cancelled",
+  "version": 2,
+  "attendance": "unrecorded",
+  "cancellation_reason": "직접 취소"
+ },
+ "c1": 0,
+ "c2": 0,
+ "outbox": [
+  {
+   "id": "506876c7-94e6-4d99-81c2-27bdf86b9fff",
+   "booking_id": "b204b317-130c-4ae0-bf55-f7cbc8e0429f",
+   "booking_version": 1,
+   "waitlist_entry_id": null,
+   "event": "booking.confirmed",
+   "status": "pending",
+   "attempts": 0,
+   "available_at": "2026-10-21T07:39:35.299Z",
+   "last_error": null,
+   "payload": {
+    "ends_at": "2026-10-24T08:39:35.294+00:00",
+    "starts_at": "2026-10-24T07:39:35.294+00:00",
+    "program_id": "8db59c04-c2ca-49fd-a34d-b69380bb23eb",
+    "session_id": "f046c69b-381a-4cde-991b-b92a0608face",
+    "customer_id": "da77c06e-921c-40d3-a25f-68286dce6ef1",
+    "schema_version": 1,
+    "previous_session_id": null
+   }
+  },
+  {
+   "id": "c429cfad-668a-4d26-b68c-13f70b1ce244",
+   "booking_id": "b204b317-130c-4ae0-bf55-f7cbc8e0429f",
+   "booking_version": 2,
+   "waitlist_entry_id": null,
+   "event": "booking.cancelled",
+   "status": "pending",
+   "attempts": 0,
+   "available_at": "2026-10-21T07:39:35.306Z",
+   "last_error": null,
+   "payload": {
+    "ends_at": "2026-10-24T08:39:35.294+00:00",
+    "starts_at": "2026-10-24T07:39:35.294+00:00",
+    "program_id": "8db59c04-c2ca-49fd-a34d-b69380bb23eb",
+    "session_id": "f046c69b-381a-4cde-991b-b92a0608face",
+    "customer_id": "da77c06e-921c-40d3-a25f-68286dce6ef1",
+    "schema_version": 1,
+    "previous_session_id": "f046c69b-381a-4cde-991b-b92a0608face"
+   }
+  }
+ ]
+}

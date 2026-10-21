@@ -1,0 +1,9 @@
+{
+ "getBookings": "AccessDenied: 접근할 수 없는 조직 또는 지점이에요.",
+ "listBranches": "AccessDenied: 접근할 수 없는 조직 또는 지점이에요.",
+ "getTeam": "error[42501]: Access denied",
+ "getMemberAdministration": "AccessDenied: 접근할 수 없는 조직 또는 지점이에요.",
+ "getNotificationMonitor": "AccessDenied: 접근할 수 없는 조직 또는 지점이에요.",
+ "getStaffWaitlist": "AccessDenied: 접근할 수 없는 조직 또는 지점이에요.",
+ "createCustomer": "AccessDenied: 접근할 수 없는 조직 또는 지점이에요."
+}

@@ -1,0 +1,104 @@
+scope {
+  tenantId: '16e6f53a-3d3c-46e5-baf3-34c66a8b2dff',
+  branchId: '3b78448b-f26c-4a99-ba24-f9627901e87e'
+} scope2 {
+  tenantId: 'e825b5bc-a9ed-4c30-aeab-6806d0a3eb9c',
+  branchId: '69015cdf-2ffa-4b5e-bd3f-6cf1c7359597'
+}
+
+===== U23 악성 입력 (서비스 계층) =====
+  [createCustomer xss] OK -> 9b1cc927-77c6-4e4a-b68b-61c55a2ed540
+  [createCustomer sql] OK -> 6e408f56-167b-40eb-b924-84e352c89c7b
+  [createCustomer emoji] OK -> 146a2b24-cea9-4576-afb6-40f0f01d32c6
+  [createCustomer zero-width] OK -> 5d94b9d8-affc-4398-8cfc-7cac835d8ecb
+  [createCustomer long10k] REJECTED -> Error:-:1~120자로 입력해 주세요.
+  [createCustomer long120] OK -> 13a893ec-20ad-43d4-93d9-c90322541f74
+  [createCustomer long121] REJECTED -> Error:-:1~120자로 입력해 주세요.
+  [createCustomer blank] REJECTED -> Error:-:1~120자로 입력해 주세요.
+  [createCustomer nul] REJECTED -> error:22P05:unsupported Unicode escape sequence
+  [createCustomer newline] OK -> e908da67-c501-454c-a1f2-637d4a9ba6dc
+  stored: "<script>alert(1)</script><img src=x onerror=alert(2)>" len 53
+  stored: "'; DROP TABLE app.customers; --" len 31
+  stored: "🧘‍♀️😀 필라테스 👩‍👩‍👧" len 16
+  stored: "김​하‍늘" len 5
+  stored: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa len 120
+  stored: "a\nb\r\nc" len 6
+  customers table still exists: true
+  getBookings row (customer/program as returned): {"id":"c1c97464-0466-4d5c-a42d-16fc2e83f85c","session_id":"905c1bde-07b0-45aa-9166-e7a65746312c","program_id":"8cb9b1aa-a1dd-4453-b0a3-dd3d8fce4766","attendance":"unrecorded","attendance_reason":null,"canAttend":false,"canNoShow":false,"customer":"<script>alert(1)</script><img src=x onerror=alert(2)
+  [searchBookingChoices customer "<script"] OK -> {"items":[{"id":"9b1cc927-77c6-4e4a-b68b-61c55a2ed540","label":"<script>alert(1)</script><img src=x onerror=alert(2)> · 9b1cc927"}],"hasMore":false}
+  member sees decision_reason verbatim: "<script>alert(1)</script><img src=x onerror=alert(2)>"
+  [decideMemberRequest reason 201 chars] REJECTED -> Error:-:처리 사유를 1~200자로 입력해 주세요.
+  [cancelMemberBooking reason 10k (own)] REJECTED -> Error:-:취소 사유를 1~200자로 입력해 주세요.
+  [cancelBooking staff reason xss] OK -> undefined
+  monitor contains "<script": true | contains "DROP TABLE": false | contains payload key: false | contains lease_token: false | contains email@: false
+  monitor item sample: {"id":"bab28d8e-0382-40db-a5a9-33ef0d18f11d","event":"booking.cancelled","status":"pending","expired":false,"program":"<b>프로그램</b> \"따옴표\"","attempts":0,"customer":"🧘‍♀️😀 필라테스 👩‍👩‍👧","delivery":{"events":[],"last_received_at":null,"receipt_recorded":false},"starts_at":"2026-10-24T07:27:59.208+00:00","booking_id":"05b51411-b515-4f69-9ef7-9044e092f536","created_at":"2026-10-21T07:27:59.253836+0
+  outbox job event booking.confirmed payload keys [
+  'ends_at',
+  'starts_at',
+  'program_id',
+  'session_id',
+  'customer_id',
+  'schema_version',
+  'previous_session_id'
+] | payload has name? false
+  email subject: 예약이 확정됐어요 | body has <script: false | body has customer name: false | body: "예약이 확정됐어요.\n\n예약 일정: 2026년 10월 24일 토요일 오후 4:27 (한국 시간)\n최신 예약 상태는 회원 화면의 내 예약에서 확인해 주세요.\n\n이 메일은 수신에 동의한 예약 안내예요. 수신 설정은 내 정보에서 변경할 수 있어요."
+  outbox job event booking.confirmed payload keys [
+  'ends_at',
+  'starts_at',
+  'program_id',
+  'session_id',
+  'customer_id',
+  'schema_version',
+  'previous_session_id'
+] | payload has name? false
+  email subject: 예약이 확정됐어요 | body has <script: false | body has customer name: false | body: "예약이 확정됐어요.\n\n예약 일정: 2026년 10월 24일 토요일 오후 4:27 (한국 시간)\n최신 예약 상태는 회원 화면의 내 예약에서 확인해 주세요.\n\n이 메일은 수신에 동의한 예약 안내예요. 수신 설정은 내 정보에서 변경할 수 있어요."
+
+===== U24 타인 사칭 (서비스 계층) =====
+  [B accepts A code with B email] REJECTED -> error:42501:Access denied
+  [B reuses A code after use (same email claimed)] REJECTED -> error:42501:Access denied
+  B snapshot includes A booking? false | includes A request? false | includes A waitlist id? false | B sees names other than own? false
+  [B uses A link (request)] REJECTED -> error:42501:Access denied
+  [B cancels A booking via own link] REJECTED -> error:42501:Access denied
+  [B cancels A booking via A link] REJECTED -> error:42501:Access denied
+  [B reschedules A booking] REJECTED -> error:42501:Access denied
+  [B withdraws A request] REJECTED -> error:40001:Version conflict
+  [B leaves A waitlist] REJECTED -> error:40001:Version conflict
+  [B sets A waitlist consent] REJECTED -> error:40001:Version conflict
+  [member calls staff getBookings] REJECTED -> AccessDenied:-:접근할 수 없는 조직 또는 지점이에요.
+  [member calls staff waitlist] REJECTED -> AccessDenied:-:접근할 수 없는 조직 또는 지점이에요.
+  [member calls member administration] REJECTED -> AccessDenied:-:접근할 수 없는 조직 또는 지점이에요.
+  [outsider (other tenant owner) reads this branch bookings] REJECTED -> AccessDenied:-:접근할 수 없는 조직 또는 지점이에요.
+  [outsider mixes own tenant + this branch] REJECTED -> AccessDenied:-:접근할 수 없는 조직 또는 지점이에요.
+  [staff (branch_staff) reads waitlist] REJECTED -> error:42501:Access denied
+  [unknown user id (no app.users row)] REJECTED -> error:42501:Access denied
+  [runtime raw SELECT app.bookings (no context)] OK -> {"n":0}
+  [runtime raw SELECT app_private.customer_links] REJECTED -> error:42501:permission denied for table customer_links
+  [runtime raw SELECT app_private.booking_outbox] REJECTED -> error:42501:permission denied for table booking_outbox
+  customer_links columns: id,tenant_id,branch_id,customer_id,email,token_hash,expires_at,invited_by,user_id,status | raw code stored? false
+  A booking still confirmed v1: { status: 'confirmed', version: 1 }
+  30 random code attempts denied: 30 (레이트 리밋/잠금 여부 관찰: 30번 모두 즉시 응답)
+
+===== U25 동시 신청 (서비스 계층) =====
+   A OK at +3ms
+   B REJECTED error:P0002:Session full
+  success responses: 1 | confirmed bookings: 1 | seat occupancy (confirmed/capacity): 1 / 1 | outbox rows: 1 | requests by status: [{"status":"approved","n":1}]
+  manual: both pending accepted; approvals fulfilled: 1 | rejected code: error:P0002:Session full | confirmed: 1
+  waitlist join after full (A already has booking?): error:22023:Cannot join | OK
+
+===== U22 느린 네트워크 재전송 (서비스 계층, 멱등 키) =====
+  same key x2 sequential same id: true | parallel same key: fulfilled,fulfilled | bookings for member: 1 | outbox rows: 1
+  [different key, same session (duplicate booking)] REJECTED -> error:22023:Cannot request
+  [resend original key after cancel (must not revive)] OK -> 32287783-aead-40e2-8e3f-5492da4de8d1
+  booking after resend: { status: 'cancelled', version: 2 } | confirmed in session: 0
+  staff confirm same request id -> same booking: true | outbox rows: 1
+
+===== F22 개인정보 (DB 관찰) =====
+  outbox booking.confirmed payload keys: ends_at,starts_at,program_id,session_id,customer_id,schema_version,previous_session_id
+  outbox booking.cancelled payload keys: ends_at,starts_at,program_id,session_id,customer_id,schema_version,previous_session_id
+  outbox booking.confirmed payload keys: ends_at,starts_at,program_id,session_id,customer_id,schema_version,previous_session_id
+  any customer name inside outbox payloads: false
+  audit rows: 62 | audit contains customer names: false | contains email: false | contains raw link code: false | contains reasons (e.g. 사칭): false
+  audit action set: organization.created, customer.created, program.created, session.created, booking.confirmed, program.member_policy, member.invited, member.linked, request.created, request.rejected, booking.cancelled, waitlist.joined, request.approved
+  customer_links sample (email stored plain?): [{"err":"error:42703:column \"code_hash\" does not exist"}]
+  app schema PII-like columns: []
+  notification_results columns: err

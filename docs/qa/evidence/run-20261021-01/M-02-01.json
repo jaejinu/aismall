@@ -1,0 +1,56 @@
+{
+ "snap": [
+  {
+   "id": "fdb94bea-2fa1-465b-a322-0872037af553",
+   "name": "커트",
+   "status": "confirmed",
+   "version": 1,
+   "starts_at": "2026-11-01T07:39:34.894+00:00",
+   "attendance": "unrecorded",
+   "program_id": "8db59c04-c2ca-49fd-a34d-b69380bb23eb",
+   "session_id": "47898f9d-f79c-484d-86bc-9904474625a1",
+   "cancellable": true,
+   "from_waitlist": false,
+   "reschedulable": true
+  },
+  {
+   "id": "da5c5712-75d8-4c62-8368-9e9e44fe8e44",
+   "name": "커트",
+   "status": "confirmed",
+   "version": 1,
+   "starts_at": "2026-10-24T07:39:34.892+00:00",
+   "attendance": "unrecorded",
+   "program_id": "8db59c04-c2ca-49fd-a34d-b69380bb23eb",
+   "session_id": "8e2c4331-1975-4796-b188-aac7a6e1d088",
+   "cancellable": true,
+   "from_waitlist": false,
+   "reschedulable": true
+  },
+  {
+   "id": "2c0f505c-c4d1-467b-b1da-4b18476270e4",
+   "name": "커트",
+   "status": "confirmed",
+   "version": 1,
+   "starts_at": "2026-10-24T07:39:34.846+00:00",
+   "attendance": "unrecorded",
+   "program_id": "8db59c04-c2ca-49fd-a34d-b69380bb23eb",
+   "session_id": "7af6af76-e8df-4bf3-94b7-3744a75da0e3",
+   "cancellable": true,
+   "from_waitlist": false,
+   "reschedulable": true
+  },
+  {
+   "id": "2684380d-bca6-41c3-b928-d4259c743e5a",
+   "name": "펌",
+   "status": "confirmed",
+   "version": 1,
+   "starts_at": "2026-10-24T07:39:34.812+00:00",
+   "attendance": "unrecorded",
+   "program_id": "55078a4f-4c19-435b-8140-5c808b17a71d",
+   "session_id": "806e9dbd-8f55-4469-b3de-ed394f7f3fff",
+   "cancellable": true,
+   "from_waitlist": false,
+   "reschedulable": true
+  }
+ ]
+}

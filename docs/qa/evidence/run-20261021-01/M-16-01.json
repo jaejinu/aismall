@@ -1,0 +1,22 @@
+{
+ "c1": "ok",
+ "c4": "Error: 1~120자로 입력해 주세요.",
+ "stored": [
+  "<script>alert(1)</script><img src=x onerror=alert(2)>",
+  "'; DROP TABLE app.bookings; --",
+  "신​하​은🧨🧨🧨🧨🧨"
+ ],
+ "view": {
+  "customer": "<script>alert(1)</script><img src=x onerror=alert(2)>"
+ },
+ "payload": {
+  "ends_at": "2026-10-24T08:39:35.151+00:00",
+  "starts_at": "2026-10-24T07:39:35.151+00:00",
+  "program_id": "8db59c04-c2ca-49fd-a34d-b69380bb23eb",
+  "session_id": "5d7ebc7f-01c8-4554-ad76-24d8815c0694",
+  "customer_id": "351bbdbb-33a9-4fa6-b7cd-1abbe6f91799",
+  "schema_version": 1,
+  "previous_session_id": null
+ },
+ "mail": null
+}

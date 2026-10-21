@@ -1,0 +1,10 @@
+/ 200 ->  cache=s-maxage=31536000
+/login 200 ->  cache=private, no-store
+/workspace 200 ->  cache=private, no-store
+/workspace/member 200 ->  cache=private, no-store
+/workspace/00000000-0000-0000-0000-000000000001 200 ->  cache=private, no-store
+/admin/today 200 ->  cache=s-maxage=31536000
+/mobile/approvals 200 ->  cache=s-maxage=31536000
+/ask 200 ->  cache=s-maxage=31536000
+/api/webhooks/resend 405 ->  cache=
+POST /api/webhooks/resend 503

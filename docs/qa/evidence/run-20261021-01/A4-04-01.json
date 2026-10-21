@@ -1,0 +1,30 @@
+{
+ "m": {
+  "links": [],
+  "requests": []
+ },
+ "n": {
+  "counts": {
+   "dead": 0,
+   "expired": 0,
+   "pending": 0,
+   "delivered": 0,
+   "processing": 0
+  },
+  "items": 0
+ },
+ "w": [],
+ "t": {
+  "members": [
+   {
+    "id": "50e8b471-e2ef-4ec4-ab90-a6bab759feab",
+    "role": "tenant_admin",
+    "label": "나",
+    "status": "active",
+    "version": 1,
+    "assignments": []
+   }
+  ],
+  "invitations": []
+ }
+}

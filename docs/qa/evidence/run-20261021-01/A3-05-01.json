@@ -1,0 +1,15 @@
+{
+ "before": {
+  "status": "confirmed",
+  "session": "s1",
+  "reschedulable": true
+ },
+ "after": {
+  "status": "confirmed",
+  "session": "s2",
+  "version": 2
+ },
+ "pendingForU12": 0,
+ "s1": 0,
+ "s2": 1
+}

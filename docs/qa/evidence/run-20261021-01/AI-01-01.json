@@ -1,0 +1,8 @@
+{
+ "r": "error[40001]: Version conflict",
+ "r2": "error[P0002]: Session full",
+ "st": [
+  "withdrawn",
+  "pending"
+ ]
+}

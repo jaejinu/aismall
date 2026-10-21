@@ -1,0 +1,22 @@
+{
+ "tries": {
+  "B scope 취소": "AccessDenied: 접근할 수 없는 조직 또는 지점이에요.",
+  "A scope + B 예약ID 취소": "error[42501]: Access denied",
+  "A scope + B 예약ID 출석": "error[42501]: Access denied",
+  "A scope + B 고객ID 연결 코드 발급": "error[23503]: insert or update on table \"customer_links\" violates foreign key constraint \"customer_links_tenant_id_branch_id_customer_id_fkey\"",
+  "A scope + B 연결ID 회수": "error[42501]: Access denied",
+  "B scope 알림 현황": "AccessDenied: 접근할 수 없는 조직 또는 지점이에요.",
+  "B scope 억제 해제": "AccessDenied: 접근할 수 없는 조직 또는 지점이에요.",
+  "B scope 재처리": "AccessDenied: 접근할 수 없는 조직 또는 지점이에요.",
+  "A scope + B 고객ID로 A 회차 예약": "error[P0002]: Session full"
+ },
+ "after": {
+  "id": "208a86f4-4a4a-4512-908d-09fcd07435db",
+  "session_id": "9377a733-54b6-4a39-a123-0fdc9151e9fc",
+  "customer_id": "da77c06e-921c-40d3-a25f-68286dce6ef1",
+  "status": "confirmed",
+  "version": 2,
+  "attendance": "unrecorded",
+  "cancellation_reason": null
+ }
+}

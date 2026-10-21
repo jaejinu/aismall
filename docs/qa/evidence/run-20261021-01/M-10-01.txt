@@ -1,0 +1,24 @@
+# M-10 service role key 노출 점검 — 2026-10-21 16:22 KST
+## .env.local 변수 이름만
+SUPABASE_URL
+SUPABASE_PUBLISHABLE_KEY
+DATABASE_ADMIN_URL
+DATABASE_URL
+## NEXT_PUBLIC_* 개수: 0
+## .next/static 안에 service_role|sb_secret_|SUPABASE_SERVICE|SUPABASE_SECRET 문자열 파일 수: 0
+## .next/static 안에 sb_publishable_ 파일 수: 0
+## .next/static 안에 supabase.co 파일 수: 0
+## src 안 NEXT_PUBLIC 참조
+(없음)
+## src/scripts 안 SECRET/SERVICE 키 변수 참조
+scripts/notification-pilot.mjs:16:   verifier:supabaseRecipientVerifier(db,{url:process.env.SUPABASE_URL,secretKey:process.env.WORKER_SUPABASE_SECRET_KEY}),
+scripts/lib/notification-config.mjs:8: if(!/^sb_secret_[A-Za-z0-9_-]+$/.test(env.WORKER_SUPABASE_SECRET_KEY||''))errors.push('WORKER_SUPABASE_SECRET_KEY: dedicated server secret required');
+## git ls-files .env*
+.env.example
+.env.supabase.example
+## .gitignore env
+33:# env files (can opt-in for committing if needed)
+34:.env*
+35:!.env.example
+42:next-env.d.ts
+43:!.env.supabase.example

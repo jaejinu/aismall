@@ -1,0 +1,23 @@
+{
+ "pending": {
+  "links": [
+   {
+    "id": "a4f25849-84a1-44cc-92c1-6fa057e475ce",
+    "email": "uc1@example.test",
+    "status": "active",
+    "customer": "첫 손님",
+    "expires_at": "2026-10-28T07:39:35.262637+00:00"
+   }
+  ],
+  "requests": [
+   {
+    "id": "b3a0ebbd-c367-4b75-af6f-62c666ed64b6",
+    "version": 1,
+    "customer": "첫 손님",
+    "program": "첫 프로그램",
+    "starts_at": "2026-10-24T07:39:35.267Z"
+   }
+  ]
+ },
+ "other": "AccessDenied: 접근할 수 없는 조직 또는 지점이에요."
+}

@@ -1,0 +1,54 @@
+{
+ "failInject": "error[P0001]: audit unavailable (QA)",
+ "n1": 0,
+ "ob1": 0,
+ "row": {
+  "id": "e2bf98b5-8a74-4e00-93b6-c7a3fb63aa93",
+  "booking_id": "7f416beb-ba96-4399-b1e0-077fca3e5f3e",
+  "booking_version": 1,
+  "event": "booking.confirmed",
+  "status": "dead",
+  "attempts": 2,
+  "available_at": "2026-10-21T07:41:44.144Z",
+  "last_error": "permanent",
+  "payload": {
+   "ends_at": "2026-10-24T08:41:44.131+00:00",
+   "starts_at": "2026-10-24T07:41:44.131+00:00",
+   "program_id": "8db59c04-c2ca-49fd-a34d-b69380bb23eb",
+   "session_id": "cd4c5c3a-61e2-41b9-b6f8-d318ed98b7d6",
+   "customer_id": "481d1fc7-e0bb-4c9e-ac06-a90dc27794de",
+   "schema_version": 1,
+   "previous_session_id": null
+  }
+ },
+ "stale": "error[40001]: Lease conflict",
+ "monitorItem": {
+  "id": "e2bf98b5-8a74-4e00-93b6-c7a3fb63aa93",
+  "event": "booking.confirmed",
+  "status": "dead",
+  "expired": false,
+  "program": "커트",
+  "attempts": 2,
+  "customer": "워크인 손님",
+  "delivery": {
+   "events": [],
+   "last_received_at": null,
+   "receipt_recorded": false
+  },
+  "starts_at": "2026-10-24T07:41:44.131+00:00",
+  "booking_id": "7f416beb-ba96-4399-b1e0-077fca3e5f3e",
+  "created_at": "2026-10-21T07:41:44.138008+00:00",
+  "last_error": "permanent",
+  "suppressed": false,
+  "can_redrive": true,
+  "customer_id": "481d1fc7-e0bb-4c9e-ac06-a90dc27794de",
+  "finished_at": "2026-10-21T07:41:44.146717+00:00",
+  "last_result": null,
+  "available_at": "2026-10-21T07:41:44.144188+00:00",
+  "redrive_count": 0,
+  "release_count": 0,
+  "booking_version": 1,
+  "waitlist_entry_id": null
+ },
+ "pass": true
+}

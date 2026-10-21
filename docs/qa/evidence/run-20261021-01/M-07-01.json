@@ -1,0 +1,32 @@
+{
+ "sa": [
+  {
+   "id": "1e9ea087-131e-4d3c-9fec-764038214293",
+   "name": "커트",
+   "status": "confirmed",
+   "version": 1,
+   "starts_at": "2026-10-24T07:39:35.054+00:00",
+   "attendance": "unrecorded",
+   "program_id": "8db59c04-c2ca-49fd-a34d-b69380bb23eb",
+   "session_id": "ab42e252-8883-475b-8408-565d6de06327",
+   "cancellable": true,
+   "from_waitlist": false,
+   "reschedulable": true
+  }
+ ],
+ "sb": [],
+ "choices": {
+  "items": [
+   {
+    "id": "6082b900-bc35-4828-9996-e378daff5015",
+    "label": "신하은 · 6082b900"
+   },
+   {
+    "id": "af6c7043-81d9-4af4-bd20-35cb82363a03",
+    "label": "신하은 · af6c7043"
+   }
+  ],
+  "hasMore": false
+ },
+ "steal": "error[42501]: Access denied"
+}

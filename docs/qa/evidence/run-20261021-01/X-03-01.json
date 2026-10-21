@@ -1,0 +1,7 @@
+{
+ "before": "ok",
+ "after": "error[42501]: Access denied",
+ "read": {
+  "canManage": false
+ }
+}

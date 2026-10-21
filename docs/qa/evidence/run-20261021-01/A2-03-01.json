@@ -1,0 +1,9 @@
+{
+ "read": {
+  "canManage": false
+ },
+ "write": "error[42501]: Access denied",
+ "policy": "error[42501]: Access denied",
+ "monitor": "error[42501]: Access denied",
+ "waitlist": "error[42501]: Access denied"
+}
