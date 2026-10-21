@@ -543,3 +543,55 @@ test('late receipt mapping activates suppression; Auth lookup recheck catches a 
   assert.deepEqual(await prepareBookingNotification(worker,final.id,final.lease_token),{allowed:false,reason:'recipient_suppressed'});
  }finally{await hook.end();}
 });
+
+test('suppression release needs operator rights, a reason and renewed member consent after the last bounce; it is capped, audited and re-armed by new facts',async()=>{
+ const {releaseNotificationSuppression}=await import('../src/server/services/notification-monitor');
+ const hook=new Pool({connectionString:process.env.TEST_DATABASE_ADMIN_URL,options:'-c role=aismall_notification_webhook'});
+ const suppressed=async()=>(await admin.query('SELECT app_private.notification_recipient_suppressed($1,$2,$3) AS blocked',[scope.tenantId,scope.branchId,customer])).rows[0].blocked as boolean;
+ const bounce=async()=>{await readyWorkerBooking();const job=(await claimScopedBookingNotifications(worker,scope))[0],emailId=randomUUID();
+  await recordNotificationReceipt(worker,job.id,job.lease_token,emailId);
+  await saveDeliveryEvent(hook,{id:'msg_'+randomUUID(),emailId,type:'email.bounced',occurredAt:new Date().toISOString()});return emailId;};
+ const renewConsent=async()=>{const v=(await admin.query('SELECT version FROM app_private.notification_preferences WHERE link_id=$1',[recipientLink])).rows[0].version as number;
+  await setNotificationPreference(db,recipientProvider,recipientLink,false,v);await setNotificationPreference(db,recipientProvider,recipientLink,true,v+1);};
+ const emails:string[]=[];
+ try{
+  await admin.query('DELETE FROM app_private.notification_suppression_releases WHERE customer_id=$1',[customer]);
+  await renewConsent();emails.push(await bounce());
+  assert.equal(await suppressed(),true);
+  // Consent given before the bounce is not evidence; an operator cannot release yet.
+  await assert.rejects(releaseNotificationSuppression(db,provider,scope,customer,'Member confirmed by phone'),code('22023'));
+  await assert.rejects(releaseNotificationSuppression(db,provider,scope,customer,''));
+  await assert.rejects(releaseNotificationSuppression(db,provider,scope,customer,'x'.repeat(201)));
+  await renewConsent();
+  const staff=randomUUID();
+  await admin.query("INSERT INTO app.users(id,auth_issuer,auth_subject) VALUES($1,'release-test',$2)",[staff,staff]);
+  const membership=(await admin.query("INSERT INTO app.staff_memberships(tenant_id,user_id,role) VALUES($1,$2,'branch_staff') RETURNING id",[scope.tenantId,staff])).rows[0].id;
+  await admin.query("INSERT INTO app.branch_assignments(tenant_id,membership_id,branch_id,role) VALUES($1,$2,$3,'staff')",[scope.tenantId,membership,scope.branchId]);
+  await assert.rejects(releaseNotificationSuppression(db,{getVerifiedSession:async()=>({userId:staff,expiresAt:Date.now()+60000})},scope,customer,'Staff attempt'),code('42501'));
+  await assert.rejects(releaseNotificationSuppression(db,provider,{...scope,branchId:randomUUID()},customer,'Wrong branch'));
+  assert.equal(await suppressed(),true);
+  const release=await releaseNotificationSuppression(db,provider,scope,customer,'  Member re-opted in after fixing mailbox  ');
+  assert.equal(await suppressed(),false);
+  const audit=(await admin.query("SELECT details FROM app.audit_events WHERE action='notification.suppression_released' AND details->>'id'=$1",[release])).rows;
+  assert.equal(audit.length,1);assert.equal(audit[0].details.customer_id,customer);assert.equal(audit[0].details.reason,'Member re-opted in after fixing mailbox');
+  await assert.rejects(releaseNotificationSuppression(db,provider,scope,customer,'Nothing to release'),code('22023'));
+  // A released customer receives mail again; a new bounce afterwards suppresses again.
+  await readyWorkerBooking();let sent=0;
+  assert.equal((await runNotificationBatch(worker,{enabled:true,scope,limit:1,verifier:validVerifier,transport:{send:async()=>{sent++;return 'accepted';}}})).accepted,1);assert.equal(sent,1);
+  emails.push(await bounce());
+  assert.equal(await suppressed(),true);
+  const shown=(await getNotificationMonitor(db,provider,scope)).items.find(i=>i.customer_id===customer)!;
+  assert.deepEqual([shown.suppressed,shown.release_count],[true,1]);
+  // Cap: three releases per branch customer.
+  await admin.query("INSERT INTO app_private.notification_suppression_releases(tenant_id,branch_id,customer_id,actor_user_id,reason,through_at,consent_version) SELECT $1,$2,$3,$4,'fixture',now()-interval '1 day',0 FROM generate_series(1,2)",[scope.tenantId,scope.branchId,customer,user]);
+  await renewConsent();
+  await assert.rejects(releaseNotificationSuppression(db,provider,scope,customer,'Fourth attempt'),code('22023'));
+  assert.equal(await suppressed(),true);
+  await assert.rejects(db.query('SELECT * FROM app_private.notification_suppression_releases'),code('42501'));
+  await assert.rejects(worker.query('SELECT app_private.release_notification_suppression($1,$2,$3,$4)',[scope.tenantId,scope.branchId,customer,'worker']),code('42501'));
+ }finally{
+  for(const emailId of emails)await admin.query('DELETE FROM app_private.notification_delivery_events WHERE email_id=$1',[emailId]);
+  await admin.query('DELETE FROM app_private.notification_suppression_releases WHERE customer_id=$1',[customer]);
+  await hook.end();
+ }
+});

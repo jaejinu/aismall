@@ -2,7 +2,7 @@ import {ArrowLeft,CalendarDays,Inbox,Info,Search} from 'lucide-react';
 import Link from 'next/link';
 import {NotificationMonitor} from '@/components/bookings/notification-monitor';
 import {getNotificationMonitor} from '@/server/services/notification-monitor';
-import {loadNotificationStatus,retryNotification} from '@/app/workspace/notification-actions';
+import {loadNotificationStatus,retryNotification,releaseSuppression} from '@/app/workspace/notification-actions';
 import {RegistrationForm} from '@/components/bookings/registration-form';
 import {SearchSelect} from '@/components/bookings/search-select';
 import { BookingTabs } from '@/components/workspace/booking-tabs';
@@ -70,7 +70,7 @@ export default async function BookingsPage({params,searchParams}:{params:Promise
       <section className={box}><h2 className="mb-4 text-h2">회차 만들기</h2>{!data.programs.length?<p>프로그램을 먼저 등록해 주세요.</p>:<RegistrationForm initialRequest={randomUUID()} action={saveBookingOperation.bind(null,scope,'session')} label="회차 만들기"><SearchSelect scope={scope} kind="program" name="program" label="프로그램" initial={data.programs.map(p=>({id:p.id,label:p.name}))}/><label className="block text-label-sm">시작 · 한국 시간<input className={field} type="datetime-local" name="starts" required /></label><label className="block text-label-sm">종료 · 한국 시간<input className={field} type="datetime-local" name="ends" required /></label><label className="block text-label-sm">정원<input className={field} type="number" name="capacity" min={1} max={1000} defaultValue={1} required /></label></RegistrationForm>}</section>
       <section className={box}><h2 className="mb-4 text-h2">예약 확정</h2>{!data.customers.length||!data.sessions.length?<p>고객과 앞으로 열릴 회차를 먼저 등록해 주세요.</p>:<RegistrationForm initialRequest={randomUUID()} action={saveBookingOperation.bind(null,scope,'confirm')} label="예약 확정하기"><SearchSelect scope={scope} kind="customer" name="customer" label="고객" initial={data.customers.map(c=>({id:c.id,label:`${c.name} · ${c.id.slice(0,8)}`}))}/><SearchSelect scope={scope} kind="session" name="session" label="회차" initial={data.sessions.map(s=>({id:s.id,label:`${s.name} · ${date(s.starts_at)} · ${s.confirmed}/${s.capacity}명`,disabled:s.confirmed>=s.capacity}))}/><label className="flex gap-2 text-body-sm"><input type="checkbox" name="confirm" value="yes" required />선택한 고객의 예약을 확정해요.</label></RegistrationForm>}</section>
     </div></>}]:[]),
-      ...(notificationStatus?[{id:'notifications',label:'알림 현황',content:<NotificationMonitor initial={notificationStatus} retry={retryNotification.bind(null,scope)} load={loadNotificationStatus.bind(null,scope)}/>}]:[]),
+      ...(notificationStatus?[{id:'notifications',label:'알림 현황',content:<NotificationMonitor initial={notificationStatus} retry={retryNotification.bind(null,scope)} release={releaseSuppression.bind(null,scope)} load={loadNotificationStatus.bind(null,scope)}/>}]:[]),
       ...(memberAdmin?[{id:'settings',label:'회원 신청 설정',content:<MemberAdministration scope={scope} data={data} links={memberAdmin.links} requests={memberAdmin.requests} mode="settings"/>}]:[]),
     ]}/>
     {[data.customers,data.programs,data.sessions].some(items=>items.length>200)&&<p role="status" className="text-caption text-fg-muted">현황 목록은 최대 200개를 표시해요. 등록 화면의 선택 검색은 지점 전체 데이터에서 찾아요.</p>}

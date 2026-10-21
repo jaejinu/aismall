@@ -18,7 +18,7 @@ const resultLabels:Record<string,string>={
 };
 const errors={temporary:'일시 오류 · 다시 처리할 예정이에요.',permanent:'계속 처리할 수 없는 오류예요.',lease_expired:'처리 응답을 받지 못했어요.'};
 const date=(v:string)=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'short',timeStyle:'short'}).format(new Date(v));
-export function NotificationMonitor({initial,load,retry}:{retry:(id:string,generation:number)=>Promise<{error?:string}>;initial:Monitor;load:(status:NotificationStatus,page:number)=>Promise<{data?:Monitor;error?:string}>}) {
+export function NotificationMonitor({initial,load,retry,release}:{release?:(customer:string,reason:string)=>Promise<{error?:string}>;retry:(id:string,generation:number)=>Promise<{error?:string}>;initial:Monitor;load:(status:NotificationStatus,page:number)=>Promise<{data?:Monitor;error?:string}>}) {
  const [data,setData]=useState<Monitor|null>(initial),[status,setStatus]=useState<NotificationStatus>(initial.status),[page,setPage]=useState(initial.page),[error,setError]=useState('');
  const [pending,start]=useTransition();
  const [notice,setNotice]=useState('');
@@ -28,6 +28,12 @@ export function NotificationMonitor({initial,load,retry}:{retry:(id:string,gener
   catch{setData(null);setError('결과를 확인하지 못했어요. 새로고침해 주세요.');}
  });}
 
+ const [releaseReason,setReleaseReason]=useState('');
+ function unblock(item:Monitor['items'][number]){if(!release)return;const reason=releaseReason.trim();if(!reason){setError('해제 사유를 입력해 주세요.');return;}start(async()=>{
+  setNotice('');
+  try{const result=await release(item.customer_id,reason);const latest=await load(status,page);setData(latest.data??null);setError(result.error??latest.error??'');if(!result.error){setReleaseReason('');setNotice('발송 차단을 해제했어요. 새 반송·신고가 오면 다시 차단돼요. 실패한 요청은 따로 다시 처리해야 해요.');}}
+  catch{setData(null);setError('결과를 확인하지 못했어요. 새로고침해 주세요.');}
+ });}
  function refresh(nextStatus=status,nextPage=page){start(async()=>{try{const result=await load(nextStatus,nextPage);setData(result.data??null);setError(result.error??'');if(result.data){setStatus(nextStatus);setPage(nextPage);}}catch{setData(null);setError('잠시 후 다시 시도해 주세요.');}});}
  return <section className="space-y-5" aria-busy={pending}>
  <div className="flex items-center justify-between gap-3"><div><p className="mb-1 text-caption text-fg-muted">예약 안내 이메일</p><h2 className="text-h3">알림 현황</h2></div><Button disabled={pending} onClick={()=>refresh()} variant="secondary" className="min-h-11 border border-line bg-surface"><RefreshCw size={16} className={pending?'animate-spin':''}/>새로고침</Button></div>
@@ -43,6 +49,8 @@ export function NotificationMonitor({initial,load,retry}:{retry:(id:string,gener
  <p className="mt-3 text-body-sm text-fg-secondary">{item.program} <span className="mx-1 text-fg-muted">/</span> {date(item.starts_at)}</p>
  <NotificationDeliveryCard delivery={item.delivery} accepted={item.last_result?.reason==='provider_accepted'||item.status==='delivered'}/>
  {item.last_result&&item.last_result.reason!=='provider_accepted'&&<div className={`mt-3 rounded-xl p-3 text-body-sm ${item.status==='dead'?'bg-danger-bg text-danger-fg':'bg-subtle text-fg-secondary'}`}><p className="text-label-sm">{item.last_result.generation!==item.redrive_count?'이전 처리에서 확인된 사항':'처리 안내'}</p><p className="mt-1 leading-relaxed">{resultLabels[item.last_result.reason]??'처리 결과를 확인해 주세요.'}</p></div>}
+ {item.last_result?.reason==='recipient_suppressed'&&(item.suppressed?<details className="mt-3 rounded-xl border border-line p-3 text-body-sm"><summary className="w-fit cursor-pointer py-1 text-label-sm">발송 차단 해제</summary><div className="mt-2 space-y-2 text-caption leading-relaxed text-fg-secondary"><p>회원이 마지막 반송·신고 이후에 예약 이메일 수신을 다시 켰을 때만 해제할 수 있어요. 고객당 최대 3회이고 사유가 기록돼요. 해제 뒤 새 반송·신고가 오면 다시 차단돼요.</p><label className="block">해제 사유<input className="mt-1 min-h-11 w-full rounded-lg border border-line bg-surface px-3 py-2 text-body-sm" value={releaseReason} maxLength={200} disabled={pending} onChange={e=>setReleaseReason(e.target.value)}/></label><Button variant="secondary" className="min-h-11" disabled={pending||!release} onClick={()=>unblock(item)}>차단 해제하기</Button></div></details>
+  :<p className="mt-2 text-caption text-fg-muted">이 고객의 발송 차단은 해제됐어요(해제 {item.release_count}회). 이 요청을 보내려면 다시 처리해 주세요.</p>)}
  {!item.last_result&&item.last_error&&<p className="mt-3 text-body-sm text-danger-fg">{errors[item.last_error]}</p>}
  {item.expired&&<p className="mt-2 text-body-sm text-fg-secondary">처리 응답 기한이 지났어요.</p>}
  {item.status==='pending'&&item.attempts>0&&<p className="mt-2 text-caption text-fg-muted">다음 처리 가능 시각 {date(item.available_at)}</p>}
