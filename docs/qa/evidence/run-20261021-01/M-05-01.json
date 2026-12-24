@@ -1,0 +1,41 @@
+{
+ "log": [
+  {
+   "who": "U25a",
+   "sent": "2026-10-21T07:39:34.984Z",
+   "done": "2026-10-21T07:39:34.992Z",
+   "result": "성공"
+  },
+  {
+   "who": "U25b",
+   "sent": "2026-10-21T07:39:34.984Z",
+   "done": "2026-10-21T07:39:34.992Z",
+   "result": "error[P0002]: Session full"
+  }
+ ],
+ "rows": [
+  {
+   "customer_id": "07b420fc-a09e-4c7f-9816-7d15d14a8433",
+   "status": "confirmed"
+  }
+ ],
+ "outbox": 1,
+ "adminView": [
+  {
+   "id": "e6bd9c20-4561-4353-bac7-7e0f6d53814d",
+   "session_id": "3e681d45-e810-4881-913d-7d78e50df5c8",
+   "program_id": "8db59c04-c2ca-49fd-a34d-b69380bb23eb",
+   "attendance": "unrecorded",
+   "attendance_reason": null,
+   "canAttend": false,
+   "canNoShow": false,
+   "customer": "동시A",
+   "program": "커트",
+   "starts_at": "2026-10-24T07:39:34.982Z",
+   "status": "confirmed",
+   "version": 1,
+   "cancellation_reason": null,
+   "cancellable": true
+  }
+ ]
+}

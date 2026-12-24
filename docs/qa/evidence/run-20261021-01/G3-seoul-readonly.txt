@@ -1,0 +1,27 @@
+{
+ "who": [
+  {
+   "current_user": "aismall_runtime",
+   "current_database": "postgres",
+   "version": "PostgreSQL 17.11 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 15.2.0, 64-bit"
+  }
+ ],
+ "host": "***.pooler.supabase.com:6543",
+ "migrations": "ERR 42501 permission denied for schema aismall_migrations",
+ "rls_no_ctx_branches": [
+  {
+   "n": 0
+  }
+ ],
+ "rls_no_ctx_bookings": [
+  {
+   "n": 0
+  }
+ ],
+ "private_direct": "ERR 42501 permission denied for table booking_outbox",
+ "xact_ro": [
+  {
+   "transaction_read_only": "on"
+  }
+ ]
+}

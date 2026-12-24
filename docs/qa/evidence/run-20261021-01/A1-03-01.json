@@ -1,0 +1,103 @@
+{
+ "request": "f6572629-a12e-48a2-b94c-506d6033666a",
+ "pending": {
+  "id": "f6572629-a12e-48a2-b94c-506d6033666a",
+  "version": 1,
+  "customer": "회원 UA1",
+  "program": "케어",
+  "starts_at": "2026-10-24T07:39:34.654Z"
+ },
+ "snapshot": {
+  "id": "7e8dcbe4-c680-4e37-9538-11af75e0c6c1",
+  "branch": "본점",
+  "bookings": [
+   {
+    "id": "7f580b8c-5d6f-4c96-9760-2d53898f4507",
+    "name": "케어",
+    "status": "confirmed",
+    "version": 1,
+    "starts_at": "2026-10-24T07:39:34.654+00:00",
+    "attendance": "unrecorded",
+    "program_id": "44c0e5b7-b4f4-4b70-8b92-580a4969a291",
+    "session_id": "81e420b3-ce6d-4677-a23d-9d10efeb9b32",
+    "cancellable": true,
+    "from_waitlist": false,
+    "reschedulable": true
+   }
+  ],
+  "requests": [
+   {
+    "id": "f6572629-a12e-48a2-b94c-506d6033666a",
+    "name": "케어",
+    "status": "approved",
+    "version": 2,
+    "starts_at": "2026-10-24T07:39:34.654+00:00",
+    "session_id": "81e420b3-ce6d-4677-a23d-9d10efeb9b32",
+    "decision_reason": "확인했어요",
+    "confirmation_mode": "manual"
+   }
+  ],
+  "sessions": [
+   {
+    "id": "81e420b3-ce6d-4677-a23d-9d10efeb9b32",
+    "name": "케어",
+    "waiting": 0,
+    "capacity": 1,
+    "confirmed": 1,
+    "starts_at": "2026-10-24T07:39:34.654+00:00",
+    "program_id": "44c0e5b7-b4f4-4b70-8b92-580a4969a291",
+    "confirmation_mode": "manual",
+    "waitlist_auto_confirm": false
+   }
+  ],
+  "waitlists": [],
+  "organization": "QA A 네일샵",
+  "notification": {
+   "enabled": false,
+   "version": 0
+  }
+ },
+ "audits": [
+  {
+   "action": "request.created",
+   "actor_user_id": "f43ff21c-d2bf-407a-8144-f1496bda5e93",
+   "branch_id": "af75e4f8-2cc2-4478-8cfc-27a3427a5360",
+   "details": {
+    "id": "f6572629-a12e-48a2-b94c-506d6033666a",
+    "mode": "manual"
+   },
+   "created_at": "2026-10-21T07:39:34.655Z"
+  },
+  {
+   "action": "request.approved",
+   "actor_user_id": "7e0f4799-360e-4795-9590-62cdfa5b8170",
+   "branch_id": "af75e4f8-2cc2-4478-8cfc-27a3427a5360",
+   "details": {
+    "id": "f6572629-a12e-48a2-b94c-506d6033666a"
+   },
+   "created_at": "2026-10-21T07:39:34.665Z"
+  }
+ ],
+ "outbox": [
+  {
+   "id": "b37c33f1-1489-4e89-b113-604a4ed28d16",
+   "booking_id": "7f580b8c-5d6f-4c96-9760-2d53898f4507",
+   "booking_version": 1,
+   "waitlist_entry_id": null,
+   "event": "booking.confirmed",
+   "status": "pending",
+   "attempts": 0,
+   "available_at": "2026-10-21T07:39:34.665Z",
+   "last_error": null,
+   "payload": {
+    "ends_at": "2026-10-24T08:39:34.654+00:00",
+    "starts_at": "2026-10-24T07:39:34.654+00:00",
+    "program_id": "44c0e5b7-b4f4-4b70-8b92-580a4969a291",
+    "session_id": "81e420b3-ce6d-4677-a23d-9d10efeb9b32",
+    "customer_id": "b4f60749-3014-4892-92d0-ad092093e739",
+    "schema_version": 1,
+    "previous_session_id": null
+   }
+  }
+ ]
+}

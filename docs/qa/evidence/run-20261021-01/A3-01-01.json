@@ -1,0 +1,85 @@
+{
+ "booking": "208a86f4-4a4a-4512-908d-09fcd07435db",
+ "row": {
+  "id": "208a86f4-4a4a-4512-908d-09fcd07435db",
+  "session_id": "98e3c5bc-5cc6-4da7-ac36-5adee50ffad0",
+  "program_id": "8db59c04-c2ca-49fd-a34d-b69380bb23eb",
+  "attendance": "unrecorded",
+  "attendance_reason": null,
+  "canAttend": false,
+  "canNoShow": false,
+  "customer": "권나래",
+  "program": "커트",
+  "starts_at": "2026-10-24T07:39:34.717Z",
+  "status": "confirmed",
+  "version": 1,
+  "cancellation_reason": null,
+  "cancellable": true
+ },
+ "after": {
+  "id": "208a86f4-4a4a-4512-908d-09fcd07435db",
+  "session_id": "9377a733-54b6-4a39-a123-0fdc9151e9fc",
+  "customer_id": "da77c06e-921c-40d3-a25f-68286dce6ef1",
+  "status": "confirmed",
+  "version": 2,
+  "attendance": "unrecorded",
+  "cancellation_reason": null
+ },
+ "outbox": [
+  {
+   "id": "40dd3d32-6efb-4c1a-b93e-5288c3c0a428",
+   "booking_id": "208a86f4-4a4a-4512-908d-09fcd07435db",
+   "booking_version": 1,
+   "waitlist_entry_id": null,
+   "event": "booking.confirmed",
+   "status": "pending",
+   "attempts": 0,
+   "available_at": "2026-10-21T07:39:34.720Z",
+   "last_error": null,
+   "payload": {
+    "ends_at": "2026-10-24T08:39:34.717+00:00",
+    "starts_at": "2026-10-24T07:39:34.717+00:00",
+    "program_id": "8db59c04-c2ca-49fd-a34d-b69380bb23eb",
+    "session_id": "98e3c5bc-5cc6-4da7-ac36-5adee50ffad0",
+    "customer_id": "da77c06e-921c-40d3-a25f-68286dce6ef1",
+    "schema_version": 1,
+    "previous_session_id": null
+   }
+  },
+  {
+   "id": "681098b3-6cbd-4a3a-9f85-877cd4f79c5f",
+   "booking_id": "208a86f4-4a4a-4512-908d-09fcd07435db",
+   "booking_version": 2,
+   "waitlist_entry_id": null,
+   "event": "booking.rescheduled",
+   "status": "pending",
+   "attempts": 0,
+   "available_at": "2026-10-21T07:39:34.740Z",
+   "last_error": null,
+   "payload": {
+    "ends_at": "2026-10-25T08:39:34.719+00:00",
+    "starts_at": "2026-10-25T07:39:34.719+00:00",
+    "program_id": "8db59c04-c2ca-49fd-a34d-b69380bb23eb",
+    "session_id": "9377a733-54b6-4a39-a123-0fdc9151e9fc",
+    "customer_id": "da77c06e-921c-40d3-a25f-68286dce6ef1",
+    "schema_version": 1,
+    "previous_session_id": "98e3c5bc-5cc6-4da7-ac36-5adee50ffad0"
+   }
+  }
+ ],
+ "audits": [
+  {
+   "action": "booking.rescheduled",
+   "actor_user_id": "9f48d55d-7f77-44cb-8350-16752f9628fa",
+   "branch_id": "36dfc1be-1235-47e1-ab6d-75d3f99f3296",
+   "details": {
+    "id": "208a86f4-4a4a-4512-908d-09fcd07435db",
+    "reason": "고객 전화 요청: 다음날로",
+    "version": 2,
+    "to_session_id": "9377a733-54b6-4a39-a123-0fdc9151e9fc",
+    "from_session_id": "98e3c5bc-5cc6-4da7-ac36-5adee50ffad0"
+   },
+   "created_at": "2026-10-21T07:39:34.740Z"
+  }
+ ]
+}

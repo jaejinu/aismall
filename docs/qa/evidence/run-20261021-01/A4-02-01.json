@@ -1,0 +1,15 @@
+{
+ "orgs": [
+  {
+   "id": "0a40bc15-948b-45de-a516-2e86dbfd524b",
+   "name": "QA C 신규",
+   "role": "tenant_admin"
+  }
+ ],
+ "overview": {
+  "c": 0,
+  "p": 0
+ },
+ "a": "AccessDenied: 접근할 수 없는 조직 또는 지점이에요.",
+ "b": "AccessDenied: 접근할 수 없는 조직 또는 지점이에요."
+}

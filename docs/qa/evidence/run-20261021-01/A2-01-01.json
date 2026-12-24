@@ -1,0 +1,253 @@
+{
+ "team": {
+  "members": [
+   {
+    "id": "0a63e8aa-9b30-4a5a-8951-9eea275a6652",
+    "role": "tenant_admin",
+    "label": "나",
+    "status": "active",
+    "version": 1,
+    "assignments": []
+   },
+   {
+    "id": "539ff72c-f72b-4325-98cd-093d57696fa9",
+    "role": "branch_staff",
+    "label": "a5@example.test",
+    "status": "active",
+    "version": 1,
+    "assignments": [
+     {
+      "role": "branch_owner",
+      "branchId": "36dfc1be-1235-47e1-ab6d-75d3f99f3296",
+      "branchName": "본점"
+     }
+    ]
+   },
+   {
+    "id": "5f688b13-e2fc-4376-bd7a-61e5ae8ff949",
+    "role": "branch_staff",
+    "label": "a3@example.test",
+    "status": "active",
+    "version": 1,
+    "assignments": [
+     {
+      "role": "manager",
+      "branchId": "36dfc1be-1235-47e1-ab6d-75d3f99f3296",
+      "branchName": "본점"
+     }
+    ]
+   },
+   {
+    "id": "c6758ccb-34b6-4729-99f0-02b26e51175a",
+    "role": "branch_staff",
+    "label": "s1@example.test",
+    "status": "active",
+    "version": 1,
+    "assignments": [
+     {
+      "role": "staff",
+      "branchId": "36dfc1be-1235-47e1-ab6d-75d3f99f3296",
+      "branchName": "본점"
+     }
+    ]
+   },
+   {
+    "id": "fff62ccb-77fb-472f-a2ec-4d4bfd344277",
+    "role": "branch_staff",
+    "label": "s2@example.test",
+    "status": "active",
+    "version": 1,
+    "assignments": [
+     {
+      "role": "staff",
+      "branchId": "36dfc1be-1235-47e1-ab6d-75d3f99f3296",
+      "branchName": "본점"
+     }
+    ]
+   },
+   {
+    "id": "630cf8e7-0010-42a5-a279-557244d9bc59",
+    "role": "branch_staff",
+    "label": "s3@example.test",
+    "status": "active",
+    "version": 1,
+    "assignments": [
+     {
+      "role": "staff",
+      "branchId": "36dfc1be-1235-47e1-ab6d-75d3f99f3296",
+      "branchName": "본점"
+     }
+    ]
+   }
+  ],
+  "invitations": [
+   {
+    "id": "d0410f0b-dd7a-4ba2-b051-611429057fef",
+    "role": "staff",
+    "email": "s3@example.test",
+    "status": "accepted",
+    "expiresAt": "2026-10-28T07:39:34.525419+00:00",
+    "branchName": "본점"
+   },
+   {
+    "id": "a1ae6a93-e2c1-48a1-8e15-8ea0c3dcfa41",
+    "role": "staff",
+    "email": "s2@example.test",
+    "status": "accepted",
+    "expiresAt": "2026-10-28T07:39:34.522212+00:00",
+    "branchName": "본점"
+   },
+   {
+    "id": "dcdd6f2a-2549-4851-90c5-eb3f9e5a8ccd",
+    "role": "staff",
+    "email": "s1@example.test",
+    "status": "accepted",
+    "expiresAt": "2026-10-28T07:39:34.518787+00:00",
+    "branchName": "본점"
+   },
+   {
+    "id": "0df2f868-c0c9-40a2-a90e-4fb90407bbc6",
+    "role": "manager",
+    "email": "a3@example.test",
+    "status": "accepted",
+    "expiresAt": "2026-10-28T07:39:34.51421+00:00",
+    "branchName": "본점"
+   },
+   {
+    "id": "db523e4c-cbdc-46da-835d-e20625c4a91b",
+    "role": "branch_owner",
+    "email": "a5@example.test",
+    "status": "accepted",
+    "expiresAt": "2026-10-28T07:39:34.510863+00:00",
+    "branchName": "본점"
+   }
+  ]
+ },
+ "audits": [
+  {
+   "action": "organization.created",
+   "actor_user_id": "5d308c3c-9f50-4354-893b-1137c0b369bd",
+   "branch_id": "36dfc1be-1235-47e1-ab6d-75d3f99f3296",
+   "details": {
+    "source": "first_onboarding"
+   },
+   "created_at": "2026-10-21T07:39:34.506Z"
+  },
+  {
+   "action": "staff.invited",
+   "actor_user_id": "5d308c3c-9f50-4354-893b-1137c0b369bd",
+   "branch_id": "36dfc1be-1235-47e1-ab6d-75d3f99f3296",
+   "details": {
+    "role": "branch_owner",
+    "invitationId": "db523e4c-cbdc-46da-835d-e20625c4a91b"
+   },
+   "created_at": "2026-10-21T07:39:34.510Z"
+  },
+  {
+   "action": "invitation.accepted",
+   "actor_user_id": "5557dd04-eafc-487b-951c-b3abfbbbd700",
+   "branch_id": "36dfc1be-1235-47e1-ab6d-75d3f99f3296",
+   "details": {
+    "role": "branch_owner",
+    "invitationId": "db523e4c-cbdc-46da-835d-e20625c4a91b",
+    "membershipId": "539ff72c-f72b-4325-98cd-093d57696fa9"
+   },
+   "created_at": "2026-10-21T07:39:34.512Z"
+  },
+  {
+   "action": "staff.invited",
+   "actor_user_id": "5d308c3c-9f50-4354-893b-1137c0b369bd",
+   "branch_id": "36dfc1be-1235-47e1-ab6d-75d3f99f3296",
+   "details": {
+    "role": "manager",
+    "invitationId": "0df2f868-c0c9-40a2-a90e-4fb90407bbc6"
+   },
+   "created_at": "2026-10-21T07:39:34.514Z"
+  },
+  {
+   "action": "invitation.accepted",
+   "actor_user_id": "9f48d55d-7f77-44cb-8350-16752f9628fa",
+   "branch_id": "36dfc1be-1235-47e1-ab6d-75d3f99f3296",
+   "details": {
+    "role": "manager",
+    "invitationId": "0df2f868-c0c9-40a2-a90e-4fb90407bbc6",
+    "membershipId": "5f688b13-e2fc-4376-bd7a-61e5ae8ff949"
+   },
+   "created_at": "2026-10-21T07:39:34.516Z"
+  },
+  {
+   "action": "staff.invited",
+   "actor_user_id": "5d308c3c-9f50-4354-893b-1137c0b369bd",
+   "branch_id": "36dfc1be-1235-47e1-ab6d-75d3f99f3296",
+   "details": {
+    "role": "staff",
+    "invitationId": "dcdd6f2a-2549-4851-90c5-eb3f9e5a8ccd"
+   },
+   "created_at": "2026-10-21T07:39:34.518Z"
+  },
+  {
+   "action": "invitation.accepted",
+   "actor_user_id": "0cd7a0c6-2430-4bbc-9ac9-a0d6273e6f84",
+   "branch_id": "36dfc1be-1235-47e1-ab6d-75d3f99f3296",
+   "details": {
+    "role": "staff",
+    "invitationId": "dcdd6f2a-2549-4851-90c5-eb3f9e5a8ccd",
+    "membershipId": "c6758ccb-34b6-4729-99f0-02b26e51175a"
+   },
+   "created_at": "2026-10-21T07:39:34.520Z"
+  },
+  {
+   "action": "staff.invited",
+   "actor_user_id": "5d308c3c-9f50-4354-893b-1137c0b369bd",
+   "branch_id": "36dfc1be-1235-47e1-ab6d-75d3f99f3296",
+   "details": {
+    "role": "staff",
+    "invitationId": "a1ae6a93-e2c1-48a1-8e15-8ea0c3dcfa41"
+   },
+   "created_at": "2026-10-21T07:39:34.522Z"
+  },
+  {
+   "action": "invitation.accepted",
+   "actor_user_id": "b04b040d-778c-4aa1-8667-6fec339f335d",
+   "branch_id": "36dfc1be-1235-47e1-ab6d-75d3f99f3296",
+   "details": {
+    "role": "staff",
+    "invitationId": "a1ae6a93-e2c1-48a1-8e15-8ea0c3dcfa41",
+    "membershipId": "fff62ccb-77fb-472f-a2ec-4d4bfd344277"
+   },
+   "created_at": "2026-10-21T07:39:34.524Z"
+  },
+  {
+   "action": "staff.invited",
+   "actor_user_id": "5d308c3c-9f50-4354-893b-1137c0b369bd",
+   "branch_id": "36dfc1be-1235-47e1-ab6d-75d3f99f3296",
+   "details": {
+    "role": "staff",
+    "invitationId": "d0410f0b-dd7a-4ba2-b051-611429057fef"
+   },
+   "created_at": "2026-10-21T07:39:34.525Z"
+  },
+  {
+   "action": "invitation.accepted",
+   "actor_user_id": "a48e044e-fdd9-447c-8626-dec1f88c02ec",
+   "branch_id": "36dfc1be-1235-47e1-ab6d-75d3f99f3296",
+   "details": {
+    "role": "staff",
+    "invitationId": "d0410f0b-dd7a-4ba2-b051-611429057fef",
+    "membershipId": "630cf8e7-0010-42a5-a279-557244d9bc59"
+   },
+   "created_at": "2026-10-21T07:39:34.526Z"
+  },
+  {
+   "action": "staff.invited",
+   "actor_user_id": "5d308c3c-9f50-4354-893b-1137c0b369bd",
+   "branch_id": "36dfc1be-1235-47e1-ab6d-75d3f99f3296",
+   "details": {
+    "role": "staff",
+    "invitationId": "2aa651bc-1c5e-4c87-b873-422c509c1e35"
+   },
+   "created_at": "2026-10-21T07:39:34.528Z"
+  }
+ ],
+ "dup": "ok"
+}

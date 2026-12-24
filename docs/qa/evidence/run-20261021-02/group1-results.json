@@ -1,0 +1,286 @@
+[
+ {
+  "id": "U01-3",
+  "at": "2026-10-21T07:26:24.775Z",
+  "wrongEmail": {
+   "ok": false,
+   "code": "42501",
+   "message": "Access denied"
+  },
+  "rightEmail": true,
+  "secondUse": {
+   "ok": false,
+   "code": "42501",
+   "message": "Access denied"
+  },
+  "linkId": "28f9cbec-134a-4601-aa97-1a8f12a70386",
+  "branch": "QA-R2-G1 본점",
+  "org": "QA-R2-G1",
+  "sessionsVisible": 0,
+  "bookings": 0,
+  "adminLink": {
+   "id": "28f9cbec-134a-4601-aa97-1a8f12a70386",
+   "email": "u01@example.test",
+   "status": "active",
+   "customer": "한지우",
+   "expires_at": "2026-10-28T07:26:24.762804+00:00"
+  },
+  "codeExposedInAdminSnapshot": false,
+  "codeLength": 43
+ },
+ {
+  "id": "U02-1",
+  "at": "2026-10-21T07:26:24.805Z",
+  "visibleSessions": [
+   {
+    "id": "8a014a1f-eb68-4eaf-bdd1-bc2fe1097a32",
+    "name": "G1 관리자확인 프로그램",
+    "starts_at": "2026-10-24T07:26:24.785+00:00",
+    "capacity": 3,
+    "confirmed": 0,
+    "confirmation_mode": "manual",
+    "keys": [
+     "capacity",
+     "confirmation_mode",
+     "confirmed",
+     "id",
+     "name",
+     "program_id",
+     "starts_at",
+     "waiting",
+     "waitlist_auto_confirm"
+    ]
+   },
+   {
+    "id": "acb64d23-acd7-4f84-9a4c-18e74c1221a4",
+    "name": "G1 자동확정 프로그램",
+    "starts_at": "2026-10-24T15:26:24.788+00:00",
+    "capacity": 2,
+    "confirmed": 0,
+    "confirmation_mode": "automatic",
+    "keys": [
+     "capacity",
+     "confirmation_mode",
+     "confirmed",
+     "id",
+     "name",
+     "program_id",
+     "starts_at",
+     "waiting",
+     "waitlist_auto_confirm"
+    ]
+   }
+  ],
+  "chosen": {
+   "id": "8a014a1f-eb68-4eaf-bdd1-bc2fe1097a32",
+   "name": "G1 관리자확인 프로그램"
+  },
+  "savedRequest": {
+   "id": "49549ba9-4925-49bf-8ddd-29830ab705c1",
+   "session_id": "8a014a1f-eb68-4eaf-bdd1-bc2fe1097a32",
+   "status": "pending",
+   "booking_id": null,
+   "decision_reason": null
+  },
+  "match": true,
+  "status": "pending",
+  "seatHeld": 0
+ },
+ {
+  "id": "U02-2",
+  "at": "2026-10-21T07:26:24.805Z",
+  "note": "가격·소요시간 필드 없음",
+  "sessionKeys": [
+   "capacity",
+   "confirmation_mode",
+   "confirmed",
+   "id",
+   "name",
+   "program_id",
+   "starts_at",
+   "waiting",
+   "waitlist_auto_confirm"
+  ],
+  "hasPrice": false,
+  "hasEnd": false
+ },
+ {
+  "id": "U02-3",
+  "at": "2026-10-21T07:26:24.823Z",
+  "modeMismatch": {
+   "ok": false,
+   "code": "40001",
+   "message": "Policy changed"
+  },
+  "correctMode": true,
+  "requestRow": {
+   "id": "c4660c7e-e412-4590-867d-f9392260815a",
+   "session_id": "acb64d23-acd7-4f84-9a4c-18e74c1221a4",
+   "status": "approved",
+   "booking_id": "1cb2c94d-2542-40b3-a3e0-2e2364e95570",
+   "decision_reason": "프로그램 설정에 따라 자동 확정"
+  },
+  "booking": {
+   "status": "confirmed",
+   "session_id": "acb64d23-acd7-4f84-9a4c-18e74c1221a4",
+   "version": 1
+  },
+  "outbox": [
+   {
+    "event": "booking.confirmed",
+    "status": "pending",
+    "booking_version": 1
+   }
+  ],
+  "confirmedCount": 1
+ },
+ {
+  "id": "U03-1",
+  "at": "2026-10-21T07:26:24.839Z",
+  "deadlineHours": 24,
+  "at23h50": {
+   "ok": false,
+   "code": "22023",
+   "message": "Cannot request"
+  },
+  "at24h10": true,
+  "late24Listed": false,
+  "ok24Listed": true
+ },
+ {
+  "id": "U03-2",
+  "at": "2026-10-21T07:26:24.845Z",
+  "deadlineHours": 2,
+  "at1h50": {
+   "ok": false,
+   "code": "22023",
+   "message": "Cannot request"
+  },
+  "at2h10": true
+ },
+ {
+  "id": "U03-3",
+  "at": "2026-10-21T07:26:24.851Z",
+  "created": {
+   "ok": true,
+   "value": "ef0c8ef7-d34d-4c8f-90a4-5c3198e8da82"
+  },
+  "midInfo": {
+   "visible": true,
+   "starts_at": "2026-10-23T14:30:00+00:00",
+   "kst": {
+    "s": "2026-10-23 23:30",
+    "e": "2026-10-24 01:00"
+   },
+   "request": "pending"
+  }
+ },
+ {
+  "id": "U03-5",
+  "at": "2026-10-21T07:26:24.865Z",
+  "fullSessionShown": {
+   "capacity": 1,
+   "confirmed": 1,
+   "waiting": 0
+  },
+  "requestOnFull": {
+   "ok": false,
+   "code": "P0002",
+   "message": "Session full"
+  },
+  "waitlistJoin": true,
+  "entry": {
+   "status": "waiting",
+   "position": 1,
+   "auto_confirm": false
+  },
+  "bookingsAfter": 0
+ },
+ {
+  "id": "U04-2",
+  "at": "2026-10-21T07:26:24.868Z",
+  "padded": true,
+  "stored": {
+   "name": "임도현",
+   "len": 3
+  },
+  "blank": {
+   "ok": false,
+   "code": "Error",
+   "message": "1~120자로 입력해 주세요."
+  }
+ },
+ {
+  "id": "U04-3",
+  "at": "2026-10-21T07:26:24.875Z",
+  "invitedAs": "U04@Example.test",
+  "acceptedWith": "u04@example.test",
+  "caseMismatch": {
+   "ok": true
+  },
+  "exactRetry": null,
+  "inviteWithSpaces": {
+   "ok": false,
+   "code": "42501",
+   "message": "Already linked or revoked"
+  }
+ },
+ {
+  "id": "U04-4",
+  "at": "2026-10-21T07:26:24.881Z",
+  "sameId": true,
+  "count": 1,
+  "differentInputSameKey": {
+   "ok": false,
+   "code": "P0003",
+   "message": "Registration request conflict"
+  }
+ },
+ {
+  "id": "U05-1",
+  "at": "2026-10-21T07:26:24.893Z",
+  "notificationPref": {
+   "enabled": false,
+   "version": 0
+  },
+  "visible": true,
+  "booking": {
+   "status": "confirmed",
+   "name": "G1 관리자확인 프로그램",
+   "starts_at": "2026-10-24T07:26:24.887+00:00",
+   "cancellable": true
+  }
+ },
+ {
+  "id": "U05-2",
+  "at": "2026-10-21T07:26:24.905Z",
+  "otherMemberSees": false,
+  "strangerConnections": 0,
+  "otherOrgOwnerReadsThisBranch": {
+   "ok": false,
+   "code": "AccessDenied",
+   "message": "접근할 수 없는 조직 또는 지점이에요."
+  },
+  "runtimeWithoutContextRows": 0
+ },
+ {
+  "id": "U05-3",
+  "at": "2026-10-21T07:26:24.914Z",
+  "outboxRows": [
+   {
+    "event": "booking.confirmed",
+    "status": "pending",
+    "booking_version": 1
+   }
+  ],
+  "claimed": true,
+  "prepare": {
+   "reason": "consent_missing",
+   "allowed": false
+  },
+  "consentDefault": {
+   "enabled": false,
+   "version": 0
+  }
+ }
+]

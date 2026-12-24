@@ -1,0 +1,53 @@
+{
+ "session": "d754e3c8-bb78-475f-9fcf-2d716a5e8385",
+ "booking": "006ce0c0-e3a7-42e0-8ade-7e5b1955793f",
+ "row": {
+  "id": "006ce0c0-e3a7-42e0-8ade-7e5b1955793f",
+  "session_id": "d754e3c8-bb78-475f-9fcf-2d716a5e8385",
+  "program_id": "d19b41c5-5920-4b8c-8e2e-aea72aca5e5a",
+  "attendance": "unrecorded",
+  "attendance_reason": null,
+  "canAttend": false,
+  "canNoShow": false,
+  "customer": "손님 하나",
+  "program": "젤네일",
+  "starts_at": "2026-10-24T07:39:34.622Z",
+  "status": "confirmed",
+  "version": 1,
+  "cancellation_reason": null,
+  "cancellable": true
+ },
+ "outbox": [
+  {
+   "id": "06758e1f-b5b3-4211-83f7-674bf49ac9e7",
+   "booking_id": "006ce0c0-e3a7-42e0-8ade-7e5b1955793f",
+   "booking_version": 1,
+   "waitlist_entry_id": null,
+   "event": "booking.confirmed",
+   "status": "pending",
+   "attempts": 0,
+   "available_at": "2026-10-21T07:39:34.624Z",
+   "last_error": null,
+   "payload": {
+    "ends_at": "2026-10-24T08:39:34.622+00:00",
+    "starts_at": "2026-10-24T07:39:34.622+00:00",
+    "program_id": "d19b41c5-5920-4b8c-8e2e-aea72aca5e5a",
+    "session_id": "d754e3c8-bb78-475f-9fcf-2d716a5e8385",
+    "customer_id": "00d32d48-22f5-4dc0-842f-65e7cd1fb83b",
+    "schema_version": 1,
+    "previous_session_id": null
+   }
+  }
+ ],
+ "audits": [
+  {
+   "action": "booking.confirmed",
+   "actor_user_id": "7e0f4799-360e-4795-9590-62cdfa5b8170",
+   "branch_id": "af75e4f8-2cc2-4478-8cfc-27a3427a5360",
+   "details": {
+    "id": "006ce0c0-e3a7-42e0-8ade-7e5b1955793f"
+   },
+   "created_at": "2026-10-21T07:39:34.624Z"
+  }
+ ]
+}

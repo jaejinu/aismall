@@ -1,0 +1,59 @@
+{
+ "audits": [
+  {
+   "action": "request.created",
+   "actor_user_id": "7973dc87-feed-474c-87e7-30e432f345bf",
+   "branch_id": "36dfc1be-1235-47e1-ab6d-75d3f99f3296",
+   "details": {
+    "id": "85cb1178-326a-480f-ac41-e4feb24d88aa",
+    "mode": "automatic"
+   },
+   "created_at": "2026-10-21T07:39:34.847Z"
+  },
+  {
+   "action": "booking.confirmed",
+   "actor_user_id": "7973dc87-feed-474c-87e7-30e432f345bf",
+   "branch_id": "36dfc1be-1235-47e1-ab6d-75d3f99f3296",
+   "details": {
+    "id": "2c0f505c-c4d1-467b-b1da-4b18476270e4",
+    "mode": "automatic",
+    "source": "member",
+    "request_id": "85cb1178-326a-480f-ac41-e4feb24d88aa"
+   },
+   "created_at": "2026-10-21T07:39:34.847Z"
+  },
+  {
+   "action": "request.approved",
+   "actor_user_id": "7973dc87-feed-474c-87e7-30e432f345bf",
+   "branch_id": "36dfc1be-1235-47e1-ab6d-75d3f99f3296",
+   "details": {
+    "id": "85cb1178-326a-480f-ac41-e4feb24d88aa",
+    "mode": "automatic",
+    "source": "member"
+   },
+   "created_at": "2026-10-21T07:39:34.847Z"
+  }
+ ],
+ "outbox": [
+  {
+   "id": "781c5f27-9a82-41df-b698-c32c978ce36a",
+   "booking_id": "2c0f505c-c4d1-467b-b1da-4b18476270e4",
+   "booking_version": 1,
+   "waitlist_entry_id": null,
+   "event": "booking.confirmed",
+   "status": "pending",
+   "attempts": 0,
+   "available_at": "2026-10-21T07:39:34.847Z",
+   "last_error": null,
+   "payload": {
+    "ends_at": "2026-10-24T08:39:34.846+00:00",
+    "starts_at": "2026-10-24T07:39:34.846+00:00",
+    "program_id": "8db59c04-c2ca-49fd-a34d-b69380bb23eb",
+    "session_id": "7af6af76-e8df-4bf3-94b7-3744a75da0e3",
+    "customer_id": "4487348f-abef-4f18-a356-8a6b0fa78e57",
+    "schema_version": 1,
+    "previous_session_id": null
+   }
+  }
+ ]
+}

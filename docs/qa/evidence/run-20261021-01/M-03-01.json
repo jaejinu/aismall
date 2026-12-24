@@ -1,0 +1,60 @@
+{
+ "r11": "error[22023]: Cancellation closed",
+ "row11": {
+  "id": "eb2d8b95-ef14-4714-a595-a78024fbbc5f",
+  "name": "커트",
+  "status": "confirmed",
+  "version": 1,
+  "starts_at": "2026-10-21T09:39:34.902+00:00",
+  "attendance": "unrecorded",
+  "program_id": "8db59c04-c2ca-49fd-a34d-b69380bb23eb",
+  "session_id": "ebdb1ac8-bebd-4152-accb-78c1c6f6dacb",
+  "cancellable": false,
+  "from_waitlist": false,
+  "reschedulable": false
+ },
+ "free": 0,
+ "re": "ok",
+ "outbox": [
+  {
+   "id": "0cd39b32-3dff-439e-bb32-19bd4052c9a5",
+   "booking_id": "3d99f6ba-3aff-4c8b-9623-62a357d4377b",
+   "booking_version": 1,
+   "waitlist_entry_id": null,
+   "event": "booking.confirmed",
+   "status": "pending",
+   "attempts": 0,
+   "available_at": "2026-10-21T07:39:34.910Z",
+   "last_error": null,
+   "payload": {
+    "ends_at": "2026-10-24T08:39:34.908+00:00",
+    "starts_at": "2026-10-24T07:39:34.908+00:00",
+    "program_id": "8db59c04-c2ca-49fd-a34d-b69380bb23eb",
+    "session_id": "05b717fc-cda8-4d5c-bdae-148918f57e4b",
+    "customer_id": "01cefe99-cbb8-4791-acb6-cec66b1161ec",
+    "schema_version": 1,
+    "previous_session_id": null
+   }
+  },
+  {
+   "id": "3ded9133-204e-482e-8551-8da2ca7f5be3",
+   "booking_id": "3d99f6ba-3aff-4c8b-9623-62a357d4377b",
+   "booking_version": 2,
+   "waitlist_entry_id": null,
+   "event": "booking.cancelled",
+   "status": "pending",
+   "attempts": 0,
+   "available_at": "2026-10-21T07:39:34.913Z",
+   "last_error": null,
+   "payload": {
+    "ends_at": "2026-10-24T08:39:34.908+00:00",
+    "starts_at": "2026-10-24T07:39:34.908+00:00",
+    "program_id": "8db59c04-c2ca-49fd-a34d-b69380bb23eb",
+    "session_id": "05b717fc-cda8-4d5c-bdae-148918f57e4b",
+    "customer_id": "01cefe99-cbb8-4791-acb6-cec66b1161ec",
+    "schema_version": 1,
+    "previous_session_id": "05b717fc-cda8-4d5c-bdae-148918f57e4b"
+   }
+  }
+ ]
+}

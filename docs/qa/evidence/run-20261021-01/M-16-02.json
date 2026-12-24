@@ -1,0 +1,22 @@
+{
+ "booking": "4542d432-acc9-4aae-8242-7ea1f7cbec17",
+ "job": {
+  "id": "dcdd1c0d-b800-4144-bbd1-bed079beda03",
+  "event": "booking.confirmed"
+ },
+ "mail": {
+  "subject": "예약이 확정됐어요",
+  "text": "예약이 확정됐어요.\n\n예약 일정: 2026년 10월 24일 토요일 오후 4:41 (한국 시간)\n최신 예약 상태는 회원 화면의 내 예약에서 확인해 주세요.\n\n이 메일은 수신에 동의한 예약 안내예요. 수신 설정은 내 정보에서 변경할 수 있어요.",
+  "idempotencyKey": "=outbox id"
+ },
+ "payload": {
+  "ends_at": "2026-10-24T08:41:44.109+00:00",
+  "starts_at": "2026-10-24T07:41:44.109+00:00",
+  "program_id": "8db59c04-c2ca-49fd-a34d-b69380bb23eb",
+  "session_id": "f34ffbfd-f3e7-41af-96e8-6bbff824f80c",
+  "customer_id": "351bbdbb-33a9-4fa6-b7cd-1abbe6f91799",
+  "schema_version": 1,
+  "previous_session_id": null
+ },
+ "pass": true
+}

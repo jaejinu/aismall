@@ -1,0 +1,26 @@
+# M-09 PostgREST 직접 호출 (publishable key, 읽기 전용) — 2026-10-21 16:22 KST
+URL: https://ivqvqmdeqgupqezbycqu.supabase.co (ref ivqvqmdeqgupqezbycqu), key: sb_publishable_***
+== GET /rest/v1/
+{"hint":"Only secret API keys can be used for this endpoint.","message":"Secret API key required"}
+HTTP 401
+
+== GET /rest/v1/bookings?select=*
+{"code":"PGRST205","details":null,"hint":null,"message":"Could not find the table 'public.bookings' in the schema cache"}
+HTTP 404
+
+== GET /rest/v1/customers?select=*&limit=1
+{"code":"PGRST205","details":null,"hint":null,"message":"Could not find the table 'public.customers' in the schema cache"}
+HTTP 404
+
+== GET /rest/v1/bookings Accept-Profile: app
+{"code":"PGRST106","details":null,"hint":"Only the following schemas are exposed: public, graphql_public","message":"Invalid schema: app"}
+HTTP 406
+
+== GET /rest/v1/bookings Accept-Profile: app_private
+{"code":"PGRST106","details":null,"hint":"Only the following schemas are exposed: public, graphql_public","message":"Invalid schema: app_private"}
+HTTP 406
+
+== GET /rest/v1/rpc/member_snapshot (Content-Profile app_private)
+{"code":"PGRST106","details":null,"hint":"Only the following schemas are exposed: public, graphql_public","message":"Invalid schema: app_private"}
+HTTP 406
+

@@ -1,0 +1,271 @@
+[
+ {
+  "id": "U11-1",
+  "at": "2026-10-21T07:33:03.275Z",
+  "hoursBefore": 2,
+  "cancellableShown": false,
+  "cancelAttempt": {
+   "ok": false,
+   "code": "22023",
+   "message": "Cancellation closed"
+  },
+  "bookingAfter": {
+   "id": "679780bc-db60-45bd-9ac6-249ad4ed6c07",
+   "session_id": "6f3d5af7-403f-4502-8d41-87cfe28df839",
+   "status": "confirmed",
+   "version": 1,
+   "attendance": "unrecorded",
+   "cancellation_reason": null
+  },
+  "seat": 1,
+  "adminNotificationRows": 0,
+  "penaltyFields": false
+ },
+ {
+  "id": "U11-2",
+  "at": "2026-10-21T07:33:03.307Z",
+  "promoted": {
+   "status": "confirmed",
+   "from_waitlist": true,
+   "version": 1
+  },
+  "waitlistEntry": {
+   "status": "confirmed",
+   "resolution": "자리가 나서 자동 확정"
+  },
+  "cancellableWithin1h": true,
+  "graceCancel": {
+   "ok": true
+  },
+  "auditGrace": [
+   true
+  ],
+  "seatAfter": 0
+ },
+ {
+  "id": "U11-5",
+  "at": "2026-10-21T07:33:03.330Z",
+  "cancel": true,
+  "row": {
+   "id": "4ce5076b-8395-4083-b6b4-34806474afb4",
+   "session_id": "e01e8330-66dd-4412-83f2-12500eb4e343",
+   "status": "cancelled",
+   "version": 2,
+   "attendance": "unrecorded",
+   "cancellation_reason": "일정이 바뀌었어요"
+  },
+  "seat": 0,
+  "audit": [
+   {
+    "actor": "member",
+    "source": "member"
+   }
+  ],
+  "outbox": [
+   {
+    "event": "booking.confirmed",
+    "status": "pending",
+    "booking_version": 1
+   },
+   {
+    "event": "booking.cancelled",
+    "status": "pending",
+    "booking_version": 2
+   }
+  ]
+ },
+ {
+  "id": "U12-1",
+  "at": "2026-10-21T07:33:03.384Z",
+  "programMode": "manual",
+  "reschedule": "ok",
+  "bookingAfter": {
+   "id": "14b5d48a-9d4b-4b95-b09c-5db84607b34b",
+   "session_id": "08b4aabc-596f-4cca-a22c-096815f7ed50",
+   "status": "confirmed",
+   "version": 2,
+   "attendance": "unrecorded",
+   "cancellation_reason": null
+  },
+  "sameId": true,
+  "s1Seat": 0,
+  "s2Seat": 1,
+  "newPendingRequests": 0,
+  "memberView": [
+   {
+    "status": "confirmed",
+    "session": "s2"
+   }
+  ]
+ },
+ {
+  "id": "U12-2",
+  "at": "2026-10-21T07:33:03.385Z",
+  "outbox": [
+   {
+    "event": "booking.confirmed",
+    "status": "pending",
+    "booking_version": 1
+   },
+   {
+    "event": "booking.rescheduled",
+    "status": "pending",
+    "booking_version": 2
+   }
+  ],
+  "v2Count": 1
+ },
+ {
+  "id": "U12-3",
+  "at": "2026-10-21T07:33:03.395Z",
+  "toSessionWithin24h": {
+   "ok": false,
+   "code": "22023",
+   "message": "Invalid reschedule"
+  },
+  "fromBookingWithin24h": {
+   "ok": false,
+   "code": "22023",
+   "message": "Invalid reschedule"
+  },
+  "toOtherProgram": {
+   "ok": false,
+   "code": "22023",
+   "message": "Invalid reschedule"
+  },
+  "bookingUnchanged": true
+ },
+ {
+  "id": "U13-2",
+  "at": "2026-10-21T07:33:03.435Z",
+  "concurrentSameKey": [
+   "c5987565-8ba7-4293-b292-fbe21bf0a3f2",
+   "c5987565-8ba7-4293-b292-fbe21bf0a3f2"
+  ],
+  "resendSameKey": "c5987565-8ba7-4293-b292-fbe21bf0a3f2",
+  "sameRequestId": true,
+  "bookings": 1,
+  "requests": 1,
+  "outbox": 1,
+  "seat": 1
+ },
+ {
+  "id": "U13-4",
+  "at": "2026-10-21T07:33:03.439Z",
+  "newKeySameSession": {
+   "ok": false,
+   "code": "22023",
+   "message": "Cannot request"
+  },
+  "bookingsStill": 1
+ },
+ {
+  "id": "U13-5",
+  "at": "2026-10-21T07:33:03.443Z",
+  "afterCancelResendOriginalKey": "c5987565-8ba7-4293-b292-fbe21bf0a3f2",
+  "bookingRow": {
+   "id": "8a0129ff-d73a-4ff7-b70a-af5ea1281ff2",
+   "session_id": "0b695252-d564-4788-8d4f-f3feb47b787e",
+   "status": "cancelled",
+   "version": 2,
+   "attendance": "unrecorded",
+   "cancellation_reason": "마음이 바뀌었어요"
+  },
+  "confirmedBookings": 0
+ },
+ {
+  "id": "U14-1",
+  "at": "2026-10-21T07:33:03.497Z",
+  "seatAfterCancel": 0,
+  "rivalGotSeat": true,
+  "myRetryAfterRivalTook": {
+   "ok": false,
+   "code": "P0002",
+   "message": "Session full"
+  },
+  "oldBooking": {
+   "id": "ef968315-e2b7-44d5-8eca-e2d77dc2bf6f",
+   "session_id": "a5e68715-c707-4fcb-81cd-21a64ce6b79f",
+   "status": "cancelled",
+   "version": 2,
+   "attendance": "unrecorded",
+   "cancellation_reason": "잠깐 취소"
+  }
+ },
+ {
+  "id": "U14-2",
+  "at": "2026-10-21T07:33:03.536Z",
+  "rebook": true,
+  "newBookingId": "5f3475ca-e239-476f-b36e-cc9985a2c0e1",
+  "differentFromOld": true,
+  "oldRow": {
+   "id": "cadf9b13-afb0-429b-8967-2af60f9d8099",
+   "session_id": "72218691-2dfb-403d-9329-2d810b55f830",
+   "status": "cancelled",
+   "version": 2,
+   "attendance": "unrecorded",
+   "cancellation_reason": "다시 잡을게요"
+  },
+  "newRow": {
+   "id": "5f3475ca-e239-476f-b36e-cc9985a2c0e1",
+   "session_id": "72218691-2dfb-403d-9329-2d810b55f830",
+   "status": "confirmed",
+   "version": 1,
+   "attendance": "unrecorded",
+   "cancellation_reason": null
+  },
+  "seat": 1
+ },
+ {
+  "id": "U14-3",
+  "at": "2026-10-21T07:33:03.581Z",
+  "waitlistAfterSeatFreed": [
+   {
+    "status": "waiting",
+    "auto_confirm": false
+   }
+  ],
+  "rivalBookingsOnS3": 0,
+  "seatOpenedNotice": [
+   {
+    "event": "waitlist.seat_opened",
+    "status": "pending"
+   }
+  ],
+  "seatOpenedAudit": 1,
+  "seat": 0
+ },
+ {
+  "id": "U15-3",
+  "at": "2026-10-21T07:33:03.635Z",
+  "blankReason": {
+   "ok": false,
+   "code": "Error",
+   "message": "취소 사유를 1~200자로 입력해 주세요."
+  },
+  "reason201": {
+   "ok": false,
+   "code": "Error",
+   "message": "취소 사유를 1~200자로 입력해 주세요."
+  },
+  "validReason": true,
+  "storedReason": "환불 문의드려요. 선결제했는데 돌려받을 수 있나요?",
+  "adminSeesReason": true,
+  "adminViewKeys": [
+   "attendance",
+   "attendance_reason",
+   "canAttend",
+   "canNoShow",
+   "cancellable",
+   "cancellation_reason",
+   "customer",
+   "id",
+   "program",
+   "program_id",
+   "session_id",
+   "starts_at",
+   "status",
+   "version"
+  ]
+ }
+]

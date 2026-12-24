@@ -1,0 +1,250 @@
+[
+ {
+  "id": "U06-1",
+  "at": "2026-10-21T07:30:03.621Z",
+  "firstRequest": {
+   "id": "80628d38-889f-4959-8c84-7b1e3fde3b18",
+   "session_id": "dd556941-b36a-4503-b3f1-c1933a711596",
+   "status": "approved",
+   "booking_id": "b1aa68e6-3adf-471e-803f-f5f927979380",
+   "decision_reason": "프로그램 설정에 따라 자동 확정"
+  },
+  "secondRequest": {
+   "id": "c3c32990-aeec-4384-9c0e-81aa6e349cb1",
+   "session_id": "bb4d9e65-a576-409b-8691-c18dc08b15c8",
+   "status": "approved",
+   "booking_id": "19c6d0f9-8f20-4ea1-83eb-a894ffd74cd6",
+   "decision_reason": "프로그램 설정에 따라 자동 확정"
+  },
+  "bookings": [
+   {
+    "session": "bb4d9e65-a576-409b-8691-c18dc08b15c8",
+    "status": "confirmed",
+    "program": "6c05812d-b26b-4855-b6ab-0eeec0c57eb0"
+   },
+   {
+    "session": "dd556941-b36a-4503-b3f1-c1933a711596",
+    "status": "confirmed",
+    "program": "6c05812d-b26b-4855-b6ab-0eeec0c57eb0"
+   }
+  ],
+  "serviceLatencyMs": 2,
+  "outboxSecond": [
+   {
+    "event": "booking.confirmed",
+    "status": "pending",
+    "booking_version": 1
+   }
+  ]
+ },
+ {
+  "id": "U06-3",
+  "at": "2026-10-21T07:30:03.643Z",
+  "duplicateSameSession": {
+   "ok": false,
+   "code": "22023",
+   "message": "Cannot request"
+  },
+  "bookingsOnS2": 1,
+  "confirmedS2": 1
+ },
+ {
+  "id": "U07-1",
+  "at": "2026-10-21T07:30:03.678Z",
+  "noShowRows": [
+   {
+    "status": "confirmed",
+    "attendance": "no_show",
+    "version": 2
+   },
+   {
+    "status": "confirmed",
+    "attendance": "no_show",
+    "version": 2
+   }
+  ],
+  "newRequestAfter2NoShows": {
+   "id": "36224942-1411-4b10-801f-a4bf201dfeb8",
+   "session_id": "0be54960-3dcb-4319-8e44-88bb3c729bee",
+   "status": "pending",
+   "booking_id": null,
+   "decision_reason": null
+  },
+  "snapshotKeys": [
+   "bookings",
+   "branch",
+   "id",
+   "notification",
+   "organization",
+   "requests",
+   "sessions",
+   "waitlists"
+  ],
+  "flagFieldPresent": false
+ },
+ {
+  "id": "U07-2",
+  "at": "2026-10-21T07:30:03.678Z",
+  "bookingStatusVsAttendance": [
+   [
+    "confirmed",
+    "no_show"
+   ],
+   [
+    "confirmed",
+    "no_show"
+   ]
+  ],
+  "memberSeesAttendance": [
+   {
+    "status": "confirmed",
+    "attendance": "no_show"
+   },
+   {
+    "status": "confirmed",
+    "attendance": "no_show"
+   }
+  ]
+ },
+ {
+  "id": "U07-4",
+  "at": "2026-10-21T07:30:03.691Z",
+  "noShowBeforeEnd": {
+   "ok": false,
+   "code": "22023",
+   "message": "Invalid attendance"
+  },
+  "attendedAfterStart": true,
+  "endedUnrecorded": {
+   "id": "22dea65d-6eb1-4583-b0ea-f1109b50457f",
+   "session_id": "ea299191-5a0d-45b9-b51f-181d763c9f77",
+   "status": "confirmed",
+   "version": 1,
+   "attendance": "unrecorded",
+   "cancellation_reason": null
+  }
+ },
+ {
+  "id": "U08-2",
+  "at": "2026-10-21T07:30:03.715Z",
+  "myReason": "알러지 확인 필요해요",
+  "otherSeesMyReason": false,
+  "otherSeesMyName": false,
+  "iSeeOtherName": false,
+  "iSeeOtherRequestId": false,
+  "myTopKeys": [
+   "bookings",
+   "branch",
+   "id",
+   "notification",
+   "organization",
+   "requests",
+   "sessions",
+   "waitlists"
+  ]
+ },
+ {
+  "id": "U08-3",
+  "at": "2026-10-21T07:30:03.719Z",
+  "staffReadsLinksAndPending": {
+   "ok": false,
+   "code": "42501",
+   "message": "Access denied"
+  },
+  "staffDecide": {
+   "ok": false,
+   "code": "42501",
+   "message": "Access denied"
+  }
+ },
+ {
+  "id": "U09-2",
+  "at": "2026-10-21T07:30:03.733Z",
+  "pastBookingVisible": [
+   {
+    "status": "confirmed",
+    "attendance": "attended",
+    "cancellable": false,
+    "reschedulable": false
+   }
+  ],
+  "pastSessionListed": false
+ },
+ {
+  "id": "U09-3",
+  "at": "2026-10-21T07:30:03.739Z",
+  "startedSessionListed": false,
+  "requestOnStarted": {
+   "ok": false,
+   "code": "22023",
+   "message": "Cannot request"
+  }
+ },
+ {
+  "id": "U10-1",
+  "at": "2026-10-21T07:30:03.767Z",
+  "sameName": true,
+  "distinctCustomers": true,
+  "aSees": [
+   "483b406a-874e-4639-92fe-335915905292"
+  ],
+  "bSees": [
+   "ba4d130d-fd59-45b9-ae05-1212489e3688"
+  ],
+  "aSeesB": false,
+  "bSeesA": false
+ },
+ {
+  "id": "U10-2",
+  "at": "2026-10-21T07:30:03.777Z",
+  "searchItems": [
+   {
+    "id": "f658dcda-739a-4a84-a133-a872a82a303a",
+    "label": "신하은 · f658dcda"
+   },
+   {
+    "id": "fc6b25ae-e62c-4493-8912-efbaf8dff1f7",
+    "label": "신하은 · fc6b25ae"
+   }
+  ],
+  "labelsDistinct": true,
+  "adminLinks": [
+   {
+    "customer": "신하은",
+    "email": "u10b@example.test"
+   },
+   {
+    "customer": "신하은",
+    "email": "u10a@example.test"
+   }
+  ]
+ },
+ {
+  "id": "U10-3",
+  "at": "2026-10-21T07:30:03.809Z",
+  "bothSameSession": 2,
+  "secondBooking": "496e3e51-c481-4667-b8ae-eb9be55961a6"
+ },
+ {
+  "id": "U10-4",
+  "at": "2026-10-21T07:30:03.812Z",
+  "requestWithOthersLink": {
+   "ok": false,
+   "code": "42501",
+   "message": "Access denied"
+  },
+  "cancelOthersBooking": {
+   "ok": false,
+   "code": "42501",
+   "message": "Access denied"
+  },
+  "bbStill": {
+   "id": "ba4d130d-fd59-45b9-ae05-1212489e3688",
+   "session_id": "37c484d5-dd66-4474-9ace-09d6da59e4a3",
+   "status": "confirmed",
+   "version": 1,
+   "attendance": "unrecorded",
+   "cancellation_reason": null
+  }
+ }
+]

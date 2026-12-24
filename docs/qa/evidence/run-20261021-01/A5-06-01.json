@@ -1,0 +1,49 @@
+{
+ "w06": {
+  "id": "24a79bdb-bc7b-4bb9-9f2a-e945a2dbae13",
+  "name": "염색",
+  "status": "waiting",
+  "version": 1,
+  "position": 1,
+  "starts_at": "2026-10-24T07:39:34.866+00:00",
+  "booking_id": null,
+  "resolution": null,
+  "session_id": "298194e1-1d6f-4d78-b8ad-26f3f6db8d8b",
+  "auto_confirm": false,
+  "auto_confirm_possible": true,
+  "waitlist_auto_confirm": true
+ },
+ "w14": {
+  "id": "532bb42b-72b8-49b4-b530-f55448d67f63",
+  "name": "염색",
+  "status": "confirmed",
+  "version": 2,
+  "position": null,
+  "starts_at": "2026-10-24T07:39:34.866+00:00",
+  "booking_id": "c920ac99-e533-48c5-8e07-b0f469d00cfa",
+  "resolution": "자리가 나서 자동 확정",
+  "session_id": "298194e1-1d6f-4d78-b8ad-26f3f6db8d8b",
+  "auto_confirm": true,
+  "auto_confirm_possible": false,
+  "waitlist_auto_confirm": true
+ },
+ "grace": "ok",
+ "notices": [
+  {
+   "event": "waitlist.seat_opened",
+   "entry": "24a79bdb-bc7b-4bb9-9f2a-e945a2dbae13",
+   "status": "pending",
+   "payload": {
+    "ends_at": "2026-10-24T08:39:34.866+00:00",
+    "entry_id": "24a79bdb-bc7b-4bb9-9f2a-e945a2dbae13",
+    "starts_at": "2026-10-24T07:39:34.866+00:00",
+    "open_seats": 1,
+    "program_id": "dc6fd465-15e7-412f-b4f7-23e449d1f56c",
+    "session_id": "298194e1-1d6f-4d78-b8ad-26f3f6db8d8b",
+    "customer_id": "4487348f-abef-4f18-a356-8a6b0fa78e57",
+    "schema_version": 1,
+    "previous_session_id": null
+   }
+  }
+ ]
+}
